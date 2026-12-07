@@ -7,6 +7,7 @@ import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/profile_screen.dart';
 import '../../features/auth/presentation/register_screen.dart';
 import '../../features/auth/presentation/splash_screen.dart';
+import '../../features/transaction/presentation/transaction_screen.dart';
 import 'module_placeholder_screen.dart';
 
 /// Named route identifiers for Luma 2.
@@ -103,13 +104,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/transactions',
                 name: AppRoutes.transactions,
-                builder: (context, state) => const ModulePlaceholderScreen(
-                  title: 'Transaksi',
-                  ownerLabel: 'Phase 2 — Member 2 (Nindy)',
-                  description:
-                      'Catatan pemasukan, pengeluaran, filter kategori, dan sinkronisasi offline Hive akan hadir di sini.',
-                  icon: Icons.receipt_long_outlined,
-                ),
+                builder: (context, state) => const TransactionScreen(),
               ),
             ],
           ),

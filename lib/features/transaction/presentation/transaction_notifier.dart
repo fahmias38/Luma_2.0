@@ -6,30 +6,47 @@ import '../data/transaction_repository.dart';
 /// Transaction filter options for the transaction list.
 enum TransactionFilter { all, income, expense }
 
-/// Immutable state holding transactions, current filter, and loading status.
+/// Immutable state holding transactions, current filter, search query, and loading status.
 class TransactionState {
   const TransactionState({
     this.transactions = const [],
     this.filter = TransactionFilter.all,
+    this.searchQuery = '',
     this.isLoading = false,
     this.errorMessage,
   });
 
   final List<TransactionModel> transactions;
   final TransactionFilter filter;
+  final String searchQuery;
   final bool isLoading;
   final String? errorMessage;
 
-  /// Returns transactions filtered by [filter].
+  /// Returns transactions filtered by type and search query.
   List<TransactionModel> get filteredTransactions {
+    List<TransactionModel> list;
     switch (filter) {
       case TransactionFilter.all:
-        return transactions;
+        list = transactions;
+        break;
       case TransactionFilter.income:
-        return transactions.where((t) => t.type == 'INCOME').toList();
+        list = transactions.where((t) => t.type == 'INCOME').toList();
+        break;
       case TransactionFilter.expense:
-        return transactions.where((t) => t.type == 'EXPENSE').toList();
+        list = transactions.where((t) => t.type == 'EXPENSE').toList();
+        break;
     }
+
+    final query = searchQuery.trim().toLowerCase();
+    if (query.isNotEmpty) {
+      list = list.where((t) {
+        return t.category.toLowerCase().contains(query) ||
+            t.note.toLowerCase().contains(query) ||
+            t.wallet.toLowerCase().contains(query);
+      }).toList();
+    }
+
+    return list;
   }
 
   /// Total income across all loaded transactions.
@@ -52,6 +69,7 @@ class TransactionState {
   TransactionState copyWith({
     List<TransactionModel>? transactions,
     TransactionFilter? filter,
+    String? searchQuery,
     bool? isLoading,
     String? errorMessage,
     bool clearError = false,
@@ -59,6 +77,7 @@ class TransactionState {
     return TransactionState(
       transactions: transactions ?? this.transactions,
       filter: filter ?? this.filter,
+      searchQuery: searchQuery ?? this.searchQuery,
       isLoading: isLoading ?? this.isLoading,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
     );
@@ -97,6 +116,11 @@ class TransactionNotifier extends Notifier<TransactionState> {
   /// Sets the active transaction filter.
   void setFilter(TransactionFilter filter) {
     state = state.copyWith(filter: filter);
+  }
+
+  /// Sets the search query for filtering transactions.
+  void setSearchQuery(String query) {
+    state = state.copyWith(searchQuery: query);
   }
 
   /// Adds a new transaction.

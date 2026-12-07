@@ -8,27 +8,24 @@ class TransactionItem extends StatelessWidget {
     super.key,
     required this.icon,
     required this.title,
-    required this.date,
     required this.category,
     required this.amount,
     required this.isIncome,
-    this.paymentMethod,
     this.onTap,
   });
 
   final IconData icon;
   final String title;
-  final String date;
   final String category;
   final num amount;
   final bool isIncome;
-  final String? paymentMethod;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    const primaryIndigo = Color(0xFF4338CA);
 
     final row = Padding(
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
@@ -38,10 +35,10 @@ class TransactionItem extends StatelessWidget {
             width: 44,
             height: 44,
             decoration: BoxDecoration(
-              color: colorScheme.onSurface.withValues(alpha: 0.05),
+              color: primaryIndigo.withValues(alpha: 0.1),
               shape: BoxShape.circle,
             ),
-            child: Icon(icon, color: colorScheme.primary, size: 24),
+            child: Icon(icon, color: primaryIndigo, size: 22),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -58,35 +55,33 @@ class TransactionItem extends StatelessWidget {
                     color: colorScheme.onSurface,
                   ),
                 ),
-                Text(
-                  '$date • $category',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: colorScheme.onSurface.withValues(alpha: 0.6),
+                const SizedBox(height: 4),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: primaryIndigo.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Text(
+                    category,
+                    style: const TextStyle(
+                      color: primaryIndigo,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ),
               ],
             ),
           ),
           const SizedBox(width: 8),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              AmountText(
-                amount: amount,
-                isIncome: isIncome,
-                style: theme.textTheme.bodyLarge,
-              ),
-              if (paymentMethod != null && paymentMethod!.isNotEmpty)
-                Text(
-                  paymentMethod!,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: colorScheme.onSurface.withValues(alpha: 0.5),
-                  ),
-                ),
-            ],
+          AmountText(
+            amount: amount,
+            isIncome: isIncome,
+            style: theme.textTheme.bodyLarge,
           ),
         ],
       ),
