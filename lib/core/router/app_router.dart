@@ -7,6 +7,11 @@ import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/profile_screen.dart';
 import '../../features/auth/presentation/register_screen.dart';
 import '../../features/auth/presentation/splash_screen.dart';
+import '../../features/debt/presentation/add_debt_screen.dart';
+import '../../features/debt/presentation/add_payment_screen.dart';
+import '../../features/debt/presentation/debt_detail_screen.dart';
+import '../../features/debt/presentation/debt_screen.dart';
+import '../../features/split_bill/presentation/split_bill_screen.dart';
 import '../../features/transaction/presentation/transaction_screen.dart';
 import 'module_placeholder_screen.dart';
 
@@ -113,13 +118,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/debts',
                 name: AppRoutes.debts,
-                builder: (context, state) => const ModulePlaceholderScreen(
-                  title: 'Utang & Piutang',
-                  ownerLabel: 'Phase 3 & 4 — Member 3 (Fahmi)',
-                  description:
-                      'Daftar utang, piutang, pembayaran cicilan, dan Split Bill akan hadir di sini.',
-                  icon: Icons.account_balance_outlined,
-                ),
+                builder: (context, state) => const DebtScreen(),
               ),
             ],
           ),
@@ -137,24 +136,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/add-debt',
         name: AppRoutes.addDebt,
-        builder: (context, state) => const ModulePlaceholderScreen(
-          title: 'Tambah Utang / Piutang',
-          ownerLabel: 'Phase 3 — Member 3 (Fahmi)',
-          description: 'Formulir tambah utang/piutang manual.',
-          icon: Icons.add_card_outlined,
-        ),
+        builder: (context, state) => const AddDebtScreen(),
       ),
       GoRoute(
         path: '/debt/:id',
         name: AppRoutes.debtDetail,
         builder: (context, state) {
           final id = state.pathParameters['id'] ?? '';
-          return ModulePlaceholderScreen(
-            title: 'Detail Utang',
-            ownerLabel: 'Phase 3 — Member 3 (Fahmi)',
-            description: 'Detail kewajiban & riwayat cicilan untuk ID: $id',
-            icon: Icons.description_outlined,
-          );
+          return DebtDetailScreen(debtId: id);
         },
       ),
       GoRoute(
@@ -162,23 +151,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         name: AppRoutes.addPayment,
         builder: (context, state) {
           final id = state.pathParameters['id'] ?? '';
-          return ModulePlaceholderScreen(
-            title: 'Bayar Cicilan',
-            ownerLabel: 'Phase 3 — Member 3 (Fahmi)',
-            description: 'Formulir pembayaran cicilan untuk ID: $id',
-            icon: Icons.payments_outlined,
-          );
+          return AddPaymentScreen(debtId: id);
         },
       ),
       GoRoute(
         path: '/split-bill',
         name: AppRoutes.splitBill,
-        builder: (context, state) => const ModulePlaceholderScreen(
-          title: 'Split Bill',
-          ownerLabel: 'Phase 4 — Member 3 (Fahmi)',
-          description: 'Wizard 4 langkah untuk membagi tagihan kelompok.',
-          icon: Icons.call_split_outlined,
-        ),
+        builder: (context, state) => const SplitBillScreen(),
       ),
       GoRoute(
         path: '/statistics',
