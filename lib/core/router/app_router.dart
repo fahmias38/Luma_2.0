@@ -7,11 +7,13 @@ import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/profile_screen.dart';
 import '../../features/auth/presentation/register_screen.dart';
 import '../../features/auth/presentation/splash_screen.dart';
+import '../../features/dashboard/presentation/widgets/dashboard_screen.dart';
 import '../../features/debt/presentation/add_debt_screen.dart';
 import '../../features/debt/presentation/add_payment_screen.dart';
 import '../../features/debt/presentation/debt_detail_screen.dart';
 import '../../features/debt/presentation/debt_screen.dart';
 import '../../features/split_bill/presentation/split_bill_screen.dart';
+import '../../features/statistics/presentation/statistics_screen.dart';
 import '../../features/transaction/presentation/transaction_screen.dart';
 import 'module_placeholder_screen.dart';
 
@@ -94,13 +96,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/dashboard',
                 name: AppRoutes.dashboard,
-                builder: (context, state) => const ModulePlaceholderScreen(
-                  title: 'Beranda',
-                  ownerLabel: 'Phase 5 — Member 4 (Melysa)',
-                  description:
-                      'Ringkasan saldo, pemasukan/pengeluaran, dan wawasan transaksi akan hadir di sini.',
-                  icon: Icons.home_outlined,
-                ),
+                builder: (context, state) => const DashboardScreen(),
               ),
             ],
           ),
@@ -162,12 +158,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/statistics',
         name: AppRoutes.statistics,
-        builder: (context, state) => const ModulePlaceholderScreen(
-          title: 'Statistik Keuangan',
-          ownerLabel: 'Phase 5 — Member 4 (Melysa)',
-          description: 'Grafik dan rincian pengeluaran bulanan per kategori.',
-          icon: Icons.bar_chart_outlined,
-        ),
+        builder: (context, state) => const StatisticsScreen(),
       ),
       GoRoute(
         path: '/notifications',
