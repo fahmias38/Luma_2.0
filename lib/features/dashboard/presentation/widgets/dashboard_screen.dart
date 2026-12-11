@@ -6,6 +6,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../auth/presentation/auth_notifier.dart';
+import '../../../notification/presentation/notification_notifier.dart';
 import '../dashboard_notifier.dart';
 
 class DashboardScreen extends ConsumerWidget {
@@ -15,6 +16,7 @@ class DashboardScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final authState = ref.watch(authStateProvider);
     final dashboardState = ref.watch(dashboardNotifierProvider);
+    final notificationState = ref.watch(notificationNotifierProvider);
     final data = dashboardState.data;
 
     final userName = authState.user?.fullName ?? 'Pengguna';
@@ -67,7 +69,7 @@ class DashboardScreen extends ConsumerWidget {
                             },
                           ),
                           // Placeholder for unread dot
-                          if (data != null && (data.unpaidDebtCount > 0 || data.unpaidReceivableCount > 0))
+                          if (notificationState.unreadCount > 0)
                             Positioned(
                               right: 8,
                               top: 8,

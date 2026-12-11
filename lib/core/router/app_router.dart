@@ -1,3 +1,4 @@
+import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -13,9 +14,9 @@ import '../../features/debt/presentation/add_payment_screen.dart';
 import '../../features/debt/presentation/debt_detail_screen.dart';
 import '../../features/debt/presentation/debt_screen.dart';
 import '../../features/split_bill/presentation/split_bill_screen.dart';
+import '../../features/notification/presentation/notification_screen.dart';
 import '../../features/statistics/presentation/statistics_screen.dart';
 import '../../features/transaction/presentation/transaction_screen.dart';
-import 'module_placeholder_screen.dart';
 
 /// Named route identifiers for Luma 2.
 abstract final class AppRoutes {
@@ -49,6 +50,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
   final router = GoRouter(
     initialLocation: '/splash',
+    observers: [
+      FirebaseAnalyticsObserver(analytics: FirebaseAnalytics.instance),
+    ],
     refreshListenable: refreshNotifier,
     redirect: (context, state) {
       final authStatus = ref.read(authStateProvider).status;
@@ -163,12 +167,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/notifications',
         name: AppRoutes.notifications,
-        builder: (context, state) => const ModulePlaceholderScreen(
-          title: 'Notifikasi',
-          ownerLabel: 'Phase 6 — Member 4 (Melysa)',
-          description: 'Aktivitas pengingat utang & piutang.',
-          icon: Icons.notifications_outlined,
-        ),
+        builder: (context, state) => const NotificationScreen(),
       ),
     ],
   );
