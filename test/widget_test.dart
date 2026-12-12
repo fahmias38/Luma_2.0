@@ -1,15 +1,35 @@
-import 'package:flutter/material.dart';
+import 'dart:io';
+
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:luma_2/app.dart';
 import 'package:luma_2/core/network/currency_rest_service.dart';
+import 'package:luma_2/core/storage/hive_initializer.dart';
 import 'package:luma_2/features/auth/data/auth_repository.dart';
 import 'package:luma_2/features/auth/domain/user_model.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockAuthRepository extends Mock implements AuthRepository {}
 
 void main() {
+  setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    await initializeDateFormatting('id_ID', null);
+    final tempDir = await Directory.systemTemp.createTemp();
+    const channel = MethodChannel('plugins.flutter.io/path_provider');
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (MethodCall methodCall) async {
+      if (methodCall.method == 'getApplicationDocumentsDirectory') {
+        return tempDir.path;
+      }
+      return null;
+    });
+    await HiveInitializer.init();
+  });
+
   testWidgets('Unauthenticated startup navigates from Splash to Login', (
     tester,
   ) async {

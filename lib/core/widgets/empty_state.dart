@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Centered empty/error state indicator matching Luma v1.
 class EmptyState extends StatelessWidget {

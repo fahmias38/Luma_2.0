@@ -41,12 +41,16 @@ dependencies:
   supabase_flutter: ^2.18.3
   dio: ^5.11.1
   intl: ^0.20.3
+  flutter_localizations:
+    sdk: flutter
   uuid: ^4.6.0
   flutter_dotenv: ^6.0.2
   firebase_core: ^5.2.0
   firebase_analytics: ^13.1.0
   firebase_messaging: ^17.1.0
   flutter_local_notifications: 17.2.4
+  material_ui: ^1.13.0
+  cupertino_ui: ^1.1.8
 
 dev_dependencies:
   flutter_test:

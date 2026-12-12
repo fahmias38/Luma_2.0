@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../data/transaction_model.dart';
 import '../transaction_notifier.dart';
 
@@ -53,9 +54,8 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
 
   @override
   Widget build(BuildContext context) {
-    const roseRed = Color(0xFFC53030);
-    const emeraldGreen = Color(0xFF10B981);
-    const primaryIndigo = Color(0xFF4338CA);
+    final theme = Theme.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final transactionState = ref.watch(transactionNotifierProvider);
     final netBalance = transactionState.netBalance;
@@ -68,10 +68,12 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
       _category = categories.first;
     }
 
+    final dialogBackground = isDark ? AppColors.surfaceDark : Colors.white;
+
     return Dialog(
       alignment: Alignment.center,
-      backgroundColor: Colors.white,
-      surfaceTintColor: Colors.white,
+      backgroundColor: dialogBackground,
+      surfaceTintColor: dialogBackground,
       insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       child: Container(
@@ -85,10 +87,9 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
               widget.transactionToEdit == null
                   ? 'Tambah Transaksi'
                   : 'Edit Transaksi',
-              style: const TextStyle(
-                fontSize: 20,
+              style: theme.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF1E293B),
+                color: theme.colorScheme.onSurface,
               ),
             ),
             const SizedBox(height: 16),
@@ -108,8 +109,8 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       decoration: BoxDecoration(
                         color: _type == 'EXPENSE'
-                            ? roseRed
-                            : const Color(0xFFF1F5F9),
+                            ? AppColors.tertiary
+                            : dialogBackground,
                         borderRadius: BorderRadius.circular(12),
                       ),
                       alignment: Alignment.center,
@@ -118,7 +119,7 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
                         style: TextStyle(
                           color: _type == 'EXPENSE'
                               ? Colors.white
-                              : const Color(0xFF64748B),
+                              : theme.colorScheme.onSurface,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -139,8 +140,8 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       decoration: BoxDecoration(
                         color: _type == 'INCOME'
-                            ? emeraldGreen
-                            : const Color(0xFFF1F5F9),
+                            ? AppColors.secondary
+                            : dialogBackground,
                         borderRadius: BorderRadius.circular(12),
                       ),
                       alignment: Alignment.center,
@@ -149,7 +150,7 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
                         style: TextStyle(
                           color: _type == 'INCOME'
                               ? Colors.white
-                              : const Color(0xFF64748B),
+                              : theme.colorScheme.onSurface,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -203,10 +204,8 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
                           isExpanded: true,
                           items: categories
                               .map(
-                                (c) => DropdownMenuItem(
-                                  value: c,
-                                  child: Text(c),
-                                ),
+                                (c) =>
+                                    DropdownMenuItem(value: c, child: Text(c)),
                               )
                               .toList(),
                           onChanged: (val) {
@@ -233,10 +232,8 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
                           isExpanded: true,
                           items: TransactionWallets.walletOptions
                               .map(
-                                (w) => DropdownMenuItem(
-                                  value: w,
-                                  child: Text(w),
-                                ),
+                                (w) =>
+                                    DropdownMenuItem(value: w, child: Text(w)),
                               )
                               .toList(),
                           onChanged: (val) {
@@ -250,8 +247,9 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
                       onTap: () async {
                         final picked = await showDatePicker(
                           context: context,
-                          initialDate:
-                              DateTime.fromMillisecondsSinceEpoch(_dateEpoch),
+                          initialDate: DateTime.fromMillisecondsSinceEpoch(
+                            _dateEpoch,
+                          ),
                           firstDate: DateTime(2020),
                           lastDate: DateTime(2100),
                         );
@@ -279,7 +277,7 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
                             const Icon(
                               Icons.calendar_today,
                               size: 20,
-                              color: primaryIndigo,
+                              color: AppColors.primary,
                             ),
                           ],
                         ),
@@ -309,13 +307,13 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      side: BorderSide(color: Colors.grey.shade400),
+                      side: BorderSide(color: AppColors.borderSubtle),
                     ),
                     onPressed: () => Navigator.pop(context),
-                    child: const Text(
+                    child: Text(
                       'Batal',
                       style: TextStyle(
-                        color: Colors.grey,
+                        color: theme.colorScheme.onSurface,
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
                       ),
@@ -326,7 +324,7 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
                 Expanded(
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: primaryIndigo,
+                      backgroundColor: AppColors.primary,
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(
@@ -345,8 +343,9 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
                         return;
                       }
 
-                      final notifier =
-                          ref.read(transactionNotifierProvider.notifier);
+                      final notifier = ref.read(
+                        transactionNotifierProvider.notifier,
+                      );
                       if (widget.transactionToEdit == null) {
                         await notifier.addTransaction(
                           type: _type,

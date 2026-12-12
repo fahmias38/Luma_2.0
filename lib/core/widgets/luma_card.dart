@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Flat Material 3 container card with a subtle 1px border matching Luma v1.
 class LumaCard extends StatelessWidget {

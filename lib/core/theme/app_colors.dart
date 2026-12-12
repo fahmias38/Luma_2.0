@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Brand color palette migrated from Luma v1 (`Color.kt` & `LumaColors.kt`).
 abstract final class AppColors {

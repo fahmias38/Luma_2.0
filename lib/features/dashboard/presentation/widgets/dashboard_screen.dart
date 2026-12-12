@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -6,7 +6,6 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../auth/presentation/auth_notifier.dart';
-import '../../../notification/presentation/notification_notifier.dart';
 import '../dashboard_notifier.dart';
 
 class DashboardScreen extends ConsumerWidget {
@@ -16,14 +15,13 @@ class DashboardScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final authState = ref.watch(authStateProvider);
     final dashboardState = ref.watch(dashboardNotifierProvider);
-    final notificationState = ref.watch(notificationNotifierProvider);
     final data = dashboardState.data;
 
     final userName = authState.user?.fullName ?? 'Pengguna';
     final currentMonthLabel = LumaFormatters.formatMonthYear(DateTime.now());
 
     return Scaffold(
-      backgroundColor: AppColors.canvasBackground,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: () async {
@@ -43,19 +41,26 @@ class DashboardScreen extends ConsumerWidget {
                           children: [
                             Text(
                               'Halo, $userName',
-                              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                                fontWeight: FontWeight.bold,
-                                color: AppColors.textDark,
-                              ),
+                              style: Theme.of(context).textTheme.titleLarge
+                                  ?.copyWith(
+                                    fontWeight: FontWeight.bold,
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.onSurface,
+                                  ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
                             const SizedBox(height: 4),
                             Text(
                               currentMonthLabel,
-                              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                color: AppColors.textMuted,
-                              ),
+                              style: Theme.of(context).textTheme.bodyMedium
+                                  ?.copyWith(
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .onSurface
+                                        .withValues(alpha: 0.6),
+                                  ),
                             ),
                           ],
                         ),
@@ -68,20 +73,6 @@ class DashboardScreen extends ConsumerWidget {
                               context.push('/notifications');
                             },
                           ),
-                          // Placeholder for unread dot
-                          if (notificationState.unreadCount > 0)
-                            Positioned(
-                              right: 8,
-                              top: 8,
-                              child: Container(
-                                width: 10,
-                                height: 10,
-                                decoration: const BoxDecoration(
-                                  color: AppColors.tertiary,
-                                  shape: BoxShape.circle,
-                                ),
-                              ),
-                            ),
                         ],
                       ),
                     ],
@@ -108,7 +99,11 @@ class DashboardScreen extends ConsumerWidget {
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                    child: _buildPeriodFilter(context, ref, dashboardState.period),
+                    child: _buildPeriodFilter(
+                      context,
+                      ref,
+                      dashboardState.period,
+                    ),
                   ),
                 ),
                 SliverToBoxAdapter(
@@ -148,7 +143,10 @@ class DashboardScreen extends ConsumerWidget {
                 if (data.recentTransactions.isEmpty)
                   const SliverToBoxAdapter(
                     child: Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 24.0),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 16.0,
+                        vertical: 24.0,
+                      ),
                       child: EmptyState(
                         title: 'Tidak Ada Transaksi',
                         description: 'Belum ada transaksi bulan ini.',
@@ -158,25 +156,27 @@ class DashboardScreen extends ConsumerWidget {
                   )
                 else
                   SliverList(
-                    delegate: SliverChildBuilderDelegate(
-                      (context, index) {
-                        final tx = data.recentTransactions[index];
-                        return Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
-                          child: TransactionItem(
-                            title: tx.note.isNotEmpty ? tx.note : tx.category,
-                            category: tx.wallet,
-                            amount: tx.amount,
-                            isIncome: tx.type == 'INCOME',
-                            icon: tx.type == 'INCOME' ? Icons.south_west : Icons.north_east,
-                            onTap: () {
-                              context.go('/transactions');
-                            },
-                          ),
-                        );
-                      },
-                      childCount: data.recentTransactions.length,
-                    ),
+                    delegate: SliverChildBuilderDelegate((context, index) {
+                      final tx = data.recentTransactions[index];
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16.0,
+                          vertical: 4.0,
+                        ),
+                        child: TransactionItem(
+                          title: tx.note.isNotEmpty ? tx.note : tx.category,
+                          category: tx.wallet,
+                          amount: tx.amount,
+                          isIncome: tx.type == 'INCOME',
+                          icon: tx.type == 'INCOME'
+                              ? Icons.south_west
+                              : Icons.north_east,
+                          onTap: () {
+                            context.go('/transactions');
+                          },
+                        ),
+                      );
+                    }, childCount: data.recentTransactions.length),
                   ),
                 const SliverPadding(padding: EdgeInsets.only(bottom: 32)),
               ],
@@ -188,6 +188,7 @@ class DashboardScreen extends ConsumerWidget {
   }
 
   Widget _buildHeroBalanceCard(BuildContext context, int balance) {
+    final theme = Theme.of(context);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(24),
@@ -204,18 +205,22 @@ class DashboardScreen extends ConsumerWidget {
       ),
       child: Column(
         children: [
-          const Text(
+          Text(
             'Total Saldo',
-            style: TextStyle(
-              color: Colors.white70,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.bold,
+              color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
               fontSize: 14,
             ),
           ),
           const SizedBox(height: 8),
           Text(
-            LumaFormatters.formatIdr(balance, isIncome: null), // Do not force sign prefix
-            style: const TextStyle(
-              color: Colors.white,
+            LumaFormatters.formatIdr(
+              balance,
+              isIncome: null,
+            ), // Do not force sign prefix
+            style: theme.textTheme.displayMedium?.copyWith(
+              color: theme.colorScheme.onSurface,
               fontSize: 32,
               fontWeight: FontWeight.bold,
             ),
@@ -226,8 +231,9 @@ class DashboardScreen extends ConsumerWidget {
   }
 
   Widget _buildQuickActions(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+    return Wrap(
+      spacing: 12,
+      runSpacing: 12,
       children: [
         _ActionColumn(
           icon: Icons.add_circle_outline,
@@ -239,37 +245,53 @@ class DashboardScreen extends ConsumerWidget {
           label: 'Split Bill',
           onTap: () => context.push('/split-bill'),
         ),
-        _ActionColumn(
-          icon: Icons.bar_chart_outlined,
-          label: 'Statistik',
-          onTap: () => context.push('/statistics'),
-        ),
       ],
     );
   }
 
-  Widget _buildPeriodFilter(BuildContext context, WidgetRef ref, DashboardPeriod period) {
+  Widget _buildPeriodFilter(
+    BuildContext context,
+    WidgetRef ref,
+    DashboardPeriod period,
+  ) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final darkBg = isDark ? AppColors.surfaceDark : AppColors.cardBackground;
+    final activeBgColor = isDark
+        ? AppColors.tertiary.withValues(alpha: 0.3)
+        : AppColors.primary;
+    final activeTextColor = isDark ? Colors.white : theme.colorScheme.onPrimary;
+    final inactiveTextColor = isDark
+        ? theme.colorScheme.onSurfaceVariant
+        : Theme.of(context).colorScheme.onSurfaceVariant;
+
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: darkBg,
         borderRadius: BorderRadius.circular(8),
       ),
       child: Row(
         children: [
           Expanded(
             child: GestureDetector(
-              onTap: () => ref.read(dashboardNotifierProvider.notifier).setPeriod(DashboardPeriod.month),
+              onTap: () => ref
+                  .read(dashboardNotifierProvider.notifier)
+                  .setPeriod(DashboardPeriod.month),
               child: Container(
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 decoration: BoxDecoration(
-                  color: period == DashboardPeriod.month ? AppColors.primary : Colors.transparent,
+                  color: period == DashboardPeriod.month
+                      ? activeBgColor
+                      : Colors.transparent,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 alignment: Alignment.center,
                 child: Text(
                   'Bulan Ini',
                   style: TextStyle(
-                    color: period == DashboardPeriod.month ? Colors.white : AppColors.textMuted,
+                    color: period == DashboardPeriod.month
+                        ? activeTextColor
+                        : inactiveTextColor,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -278,18 +300,24 @@ class DashboardScreen extends ConsumerWidget {
           ),
           Expanded(
             child: GestureDetector(
-              onTap: () => ref.read(dashboardNotifierProvider.notifier).setPeriod(DashboardPeriod.all),
+              onTap: () => ref
+                  .read(dashboardNotifierProvider.notifier)
+                  .setPeriod(DashboardPeriod.all),
               child: Container(
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 decoration: BoxDecoration(
-                  color: period == DashboardPeriod.all ? AppColors.primary : Colors.transparent,
+                  color: period == DashboardPeriod.all
+                      ? activeBgColor
+                      : Colors.transparent,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 alignment: Alignment.center,
                 child: Text(
                   'Semua',
                   style: TextStyle(
-                    color: period == DashboardPeriod.all ? Colors.white : AppColors.textMuted,
+                    color: period == DashboardPeriod.all
+                        ? activeTextColor
+                        : inactiveTextColor,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -302,7 +330,28 @@ class DashboardScreen extends ConsumerWidget {
   }
 
   Widget _buildIncomeExpenseCard(BuildContext context, dynamic data) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final cardBg = isDark ? AppColors.surfaceDark : Colors.white;
+    final incomeTextColor = isDark ? Colors.white : AppColors.secondary;
+    final expenseTextColor = isDark ? Colors.white : AppColors.tertiary;
+    final incomeAmountStyle = isDark
+        ? const TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 16,
+            color: Colors.white,
+          )
+        : const TextStyle(fontWeight: FontWeight.bold, fontSize: 16);
+    final expenseAmountStyle = isDark
+        ? const TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 16,
+            color: Colors.white,
+          )
+        : const TextStyle(fontWeight: FontWeight.bold, fontSize: 16);
+
     return LumaCard(
+      backgroundColor: cardBg,
       child: Row(
         children: [
           Expanded(
@@ -314,21 +363,36 @@ class DashboardScreen extends ConsumerWidget {
                     Container(
                       padding: const EdgeInsets.all(4),
                       decoration: BoxDecoration(
-                        color: AppColors.secondary.withValues(alpha: 0.1),
+                        color: isDark
+                            ? AppColors.secondary.withValues(alpha: 0.2)
+                            : AppColors.secondary.withValues(alpha: 0.1),
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.arrow_downward, color: AppColors.secondary, size: 16),
+                      child: Icon(
+                        Icons.arrow_downward,
+                        color: incomeTextColor,
+                        size: 16,
+                      ),
                     ),
                     const SizedBox(width: 8),
-                    const Text('Pemasukan', style: TextStyle(color: AppColors.textMuted)),
+                    Text(
+                      'Pemasukan',
+                      style: TextStyle(
+                        color: isDark ? Colors.white : AppColors.textMuted,
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 8),
-                AmountText(amount: data.totalIncome, isIncome: true, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                AmountText(
+                  amount: data.totalIncome,
+                  isIncome: true,
+                  style: incomeAmountStyle,
+                ),
               ],
             ),
           ),
-          Container(width: 1, height: 40, color: Colors.grey.withValues(alpha: 0.3)),
+          Container(width: 1, height: 40, color: AppColors.borderSubtle),
           const SizedBox(width: 16),
           Expanded(
             child: Column(
@@ -339,17 +403,32 @@ class DashboardScreen extends ConsumerWidget {
                     Container(
                       padding: const EdgeInsets.all(4),
                       decoration: BoxDecoration(
-                        color: AppColors.tertiary.withValues(alpha: 0.1),
+                        color: isDark
+                            ? AppColors.tertiary.withValues(alpha: 0.2)
+                            : AppColors.tertiary.withValues(alpha: 0.1),
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.arrow_upward, color: AppColors.tertiary, size: 16),
+                      child: Icon(
+                        Icons.arrow_upward,
+                        color: expenseTextColor,
+                        size: 16,
+                      ),
                     ),
                     const SizedBox(width: 8),
-                    const Text('Pengeluaran', style: TextStyle(color: AppColors.textMuted)),
+                    Text(
+                      'Pengeluaran',
+                      style: TextStyle(
+                        color: isDark ? Colors.white : AppColors.textMuted,
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 8),
-                AmountText(amount: data.totalExpense, isIncome: false, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                AmountText(
+                  amount: data.totalExpense,
+                  isIncome: false,
+                  style: expenseAmountStyle,
+                ),
               ],
             ),
           ),
@@ -372,9 +451,16 @@ class DashboardScreen extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Utang (${data.unpaidDebtCount})', style: const TextStyle(color: AppColors.textMuted)),
+                    Text(
+                      'Utang (${data.unpaidDebtCount})',
+                      style: const TextStyle(color: AppColors.textMuted),
+                    ),
                     const SizedBox(height: 4),
-                    AmountText(amount: data.totalUnpaidDebt, isIncome: false, style: const TextStyle(fontWeight: FontWeight.bold)),
+                    AmountText(
+                      amount: data.totalUnpaidDebt,
+                      isIncome: false,
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
                   ],
                 ),
               ),
@@ -382,9 +468,16 @@ class DashboardScreen extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Piutang (${data.unpaidReceivableCount})', style: const TextStyle(color: AppColors.textMuted)),
+                    Text(
+                      'Piutang (${data.unpaidReceivableCount})',
+                      style: const TextStyle(color: AppColors.textMuted),
+                    ),
                     const SizedBox(height: 4),
-                    AmountText(amount: data.totalUnpaidReceivable, isIncome: true, style: const TextStyle(fontWeight: FontWeight.bold)),
+                    AmountText(
+                      amount: data.totalUnpaidReceivable,
+                      isIncome: true,
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
                   ],
                 ),
               ),
@@ -403,8 +496,8 @@ class DashboardScreen extends ConsumerWidget {
           const SectionHeader(title: 'Top Kategori Pengeluaran'),
           const SizedBox(height: 16),
           ...data.topExpenseCategories.map<Widget>((entry) {
-            final double percent = data.totalExpense > 0 
-                ? (entry.value / (data.totalExpense + data.topExpenseCategories.fold<int>(0, (s, e) => (e.key == 'Utang' || e.key == 'Piutang') ? s + (e.value as int) : s))) 
+            final double percent = data.totalExpense > 0
+                ? (entry.value / data.totalExpense)
                 : 0.0;
             return Padding(
               padding: const EdgeInsets.only(bottom: 12.0),
@@ -414,7 +507,10 @@ class DashboardScreen extends ConsumerWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(entry.key, style: const TextStyle(fontWeight: FontWeight.w500)),
+                      Text(
+                        entry.key,
+                        style: const TextStyle(fontWeight: FontWeight.w500),
+                      ),
                       AmountText(amount: entry.value, isIncome: false),
                     ],
                   ),
@@ -449,6 +545,13 @@ class _ActionColumn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final circleColor = isDark
+        ? AppColors.primary.withValues(alpha: 0.1)
+        : AppColors.primary.withValues(alpha: 0.1);
+    final iconColor = isDark ? Colors.white : AppColors.primary;
+
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
@@ -459,15 +562,19 @@ class _ActionColumn extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: AppColors.primary.withValues(alpha: 0.1),
+                color: circleColor,
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, color: AppColors.primary),
+              child: Icon(icon, color: iconColor),
             ),
             const SizedBox(height: 8),
             Text(
               label,
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+                color: isDark ? Colors.white : AppColors.textDark,
+              ),
             ),
           ],
         ),

@@ -3,15 +3,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/transaction_model.dart';
 import '../data/transaction_repository.dart';
 
-/// Transaction filter options for the transaction list.
+// Transaction filter options for the transaction list.
 enum TransactionFilter { all, income, expense }
 
-/// Immutable state holding transactions, current filter, search query, and loading status.
+// Immutable state holding transactions, current filter, search query, and loading status.
 class TransactionState {
   const TransactionState({
     this.transactions = const [],
     this.filter = TransactionFilter.all,
     this.searchQuery = '',
+    this.selectedDate,
     this.isLoading = false,
     this.errorMessage,
   });
@@ -19,35 +20,9 @@ class TransactionState {
   final List<TransactionModel> transactions;
   final TransactionFilter filter;
   final String searchQuery;
+  final int? selectedDate; // Filter by specific date (epoch milliseconds)
   final bool isLoading;
   final String? errorMessage;
-
-  /// Returns transactions filtered by type and search query.
-  List<TransactionModel> get filteredTransactions {
-    List<TransactionModel> list;
-    switch (filter) {
-      case TransactionFilter.all:
-        list = transactions;
-        break;
-      case TransactionFilter.income:
-        list = transactions.where((t) => t.type == 'INCOME').toList();
-        break;
-      case TransactionFilter.expense:
-        list = transactions.where((t) => t.type == 'EXPENSE').toList();
-        break;
-    }
-
-    final query = searchQuery.trim().toLowerCase();
-    if (query.isNotEmpty) {
-      list = list.where((t) {
-        return t.category.toLowerCase().contains(query) ||
-            t.note.toLowerCase().contains(query) ||
-            t.wallet.toLowerCase().contains(query);
-      }).toList();
-    }
-
-    return list;
-  }
 
   /// Total income across all loaded transactions.
   int get totalIncome {
@@ -66,11 +41,43 @@ class TransactionState {
   /// Net balance (income - expense).
   int get netBalance => totalIncome - totalExpense;
 
+  /// Returns transactions filtered by type, search query, and optional date.
+  List<TransactionModel> get filteredTransactions {
+    List<TransactionModel> list;
+    switch (filter) {
+      case TransactionFilter.all:
+        list = transactions;
+        break;
+      case TransactionFilter.income:
+        list = transactions.where((t) => t.type == 'INCOME').toList();
+        break;
+      case TransactionFilter.expense:
+        list = transactions.where((t) => t.type == 'EXPENSE').toList();
+    }
+
+    final query = searchQuery.trim().toLowerCase();
+    if (query.isNotEmpty) {
+      list = list.where((t) {
+        return t.category.toLowerCase().contains(query) ||
+            t.note.toLowerCase().contains(query) ||
+            t.wallet.toLowerCase().contains(query);
+      }).toList();
+    }
+
+    // Filter by selected date if set
+    if (selectedDate != null) {
+      list = list.where((t) => t.date == selectedDate).toList();
+    }
+
+    return list;
+  }
+
   TransactionState copyWith({
     List<TransactionModel>? transactions,
     TransactionFilter? filter,
     String? searchQuery,
     bool? isLoading,
+    int? selectedDate,
     String? errorMessage,
     bool clearError = false,
   }) {
@@ -78,13 +85,14 @@ class TransactionState {
       transactions: transactions ?? this.transactions,
       filter: filter ?? this.filter,
       searchQuery: searchQuery ?? this.searchQuery,
+      selectedDate: selectedDate ?? this.selectedDate,
       isLoading: isLoading ?? this.isLoading,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
     );
   }
 }
 
-/// Riverpod Notifier managing transaction state and operations.
+// Riverpod Notifier managing transaction state and operations.
 class TransactionNotifier extends Notifier<TransactionState> {
   TransactionRepository get _repository =>
       ref.read(transactionRepositoryProvider);
@@ -121,6 +129,11 @@ class TransactionNotifier extends Notifier<TransactionState> {
   /// Sets the search query for filtering transactions.
   void setSearchQuery(String query) {
     state = state.copyWith(searchQuery: query);
+  }
+
+  /// Sets the selected date filter (epoch milliseconds). Pass `null` to clear.
+  void setDateFilter(int? date) {
+    state = state.copyWith(selectedDate: date);
   }
 
   /// Adds a new transaction.

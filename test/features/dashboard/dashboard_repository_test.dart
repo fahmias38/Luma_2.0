@@ -67,8 +67,7 @@ void main() {
     final repository = container.read(dashboardRepositoryProvider);
 
     // Act
-    final stream = repository.watchDashboardData(currentMonthOnly: false);
-    final data = await stream.first;
+    final data = repository.getInitialData(currentMonthOnly: false);
 
     // Assert
     // Balance = (Income 100000 + Paid Receivables 20000) - (Expense 30000 + Receivables Out 70000) = 20000
