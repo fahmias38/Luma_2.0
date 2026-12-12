@@ -21,11 +21,11 @@ class DashboardScreen extends ConsumerWidget {
     final currentMonthLabel = LumaFormatters.formatMonthYear(DateTime.now());
 
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: () async {
-            ref.read(dashboardNotifierProvider.notifier).build();
+            ref.read(dashboardNotifierProvider.notifier).refresh();
           },
           child: CustomScrollView(
             slivers: [
@@ -64,16 +64,6 @@ class DashboardScreen extends ConsumerWidget {
                             ),
                           ],
                         ),
-                      ),
-                      Stack(
-                        children: [
-                          IconButton(
-                            icon: const Icon(Icons.notifications_outlined),
-                            onPressed: () {
-                              context.push('/notifications');
-                            },
-                          ),
-                        ],
                       ),
                     ],
                   ),
@@ -141,15 +131,18 @@ class DashboardScreen extends ConsumerWidget {
                   ),
                 ),
                 if (data.recentTransactions.isEmpty)
-                  const SliverToBoxAdapter(
+                  SliverToBoxAdapter(
                     child: Padding(
-                      padding: EdgeInsets.symmetric(
+                      padding: const EdgeInsets.symmetric(
                         horizontal: 16.0,
                         vertical: 24.0,
                       ),
                       child: EmptyState(
                         title: 'Tidak Ada Transaksi',
-                        description: 'Belum ada transaksi bulan ini.',
+                        description:
+                            dashboardState.period == DashboardPeriod.month
+                            ? 'Belum ada transaksi bulan ini.'
+                            : 'Belum ada transaksi.',
                         icon: Icons.receipt_long_outlined,
                       ),
                     ),
@@ -239,11 +232,6 @@ class DashboardScreen extends ConsumerWidget {
           icon: Icons.add_circle_outline,
           label: 'Catat',
           onTap: () => context.go('/transactions'),
-        ),
-        _ActionColumn(
-          icon: Icons.receipt_outlined,
-          label: 'Split Bill',
-          onTap: () => context.push('/split-bill'),
         ),
       ],
     );

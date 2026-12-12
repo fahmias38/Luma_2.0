@@ -88,8 +88,24 @@ class DashboardNotifier extends Notifier<DashboardState> {
 
   void setPeriod(DashboardPeriod period) {
     if (state.period == period) return;
-    state = state.copyWith(period: period);
+    final data = _repository.getInitialData(
+      currentMonthOnly: period == DashboardPeriod.month,
+    );
+    state = state.copyWith(
+      period: period,
+      data: data,
+      isLoading: false,
+      isSuccess: true,
+    );
     _listenToData(period);
+  }
+
+  void refresh() {
+    final data = _repository.getInitialData(
+      currentMonthOnly: state.period == DashboardPeriod.month,
+    );
+    state = state.copyWith(data: data, isLoading: false, isSuccess: true);
+    _repository.syncAllRemotes();
   }
 
   void _listenToData(DashboardPeriod period) {

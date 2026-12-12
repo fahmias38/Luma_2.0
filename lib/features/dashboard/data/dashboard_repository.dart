@@ -52,16 +52,13 @@ class DashboardRepositoryImpl implements DashboardRepository {
 
   final Ref _ref;
 
-  /// Gets initial dashboard data synchronously for quick UI display.
-  /// This is used during initial build before the reactive stream settles.
-  @override
-  DashboardData getInitialData({bool currentMonthOnly = false}) {
+  DashboardData _computeDashboardData({required bool currentMonthOnly}) {
     final transactionsBox = Hive.box<TransactionModel>(AppConstants.transactionsBox);
     final debtsBox = Hive.box<DebtReceivableModel>(AppConstants.debtReceivablesBox);
-    
+
     var transactions = transactionsBox.values.toList();
     var debts = debtsBox.values.toList();
-    
+
     final now = DateTime.now();
 
     if (currentMonthOnly) {
@@ -69,7 +66,7 @@ class DashboardRepositoryImpl implements DashboardRepository {
         final d = DateTime.fromMillisecondsSinceEpoch(t.date);
         return d.year == now.year && d.month == now.month;
       }).toList();
-      
+
       debts = debts.where((d) {
         final dt = DateTime.fromMillisecondsSinceEpoch(d.date);
         return dt.year == now.year && dt.month == now.month;
@@ -79,13 +76,13 @@ class DashboardRepositoryImpl implements DashboardRepository {
     // Calculate base income/expense
     final incomeTxs = transactions.where((t) => t.type == 'INCOME');
     final expenseTxs = transactions.where((t) => t.type == 'EXPENSE');
-    
+
     final totalIncome = incomeTxs.fold<int>(0, (sum, t) => sum + t.amount);
     final totalExpense = expenseTxs.fold<int>(0, (sum, t) => sum + t.amount);
 
     // Receivables
     final receivables = debts.where((d) => d.type == 'RECEIVABLE');
-    
+
     // Balance Formula from PRD:
     // Balance = (Total Income_all + Paid Receivables_all) - (Total Expense_all + Receivables Out_all)
     final allTransactions = transactionsBox.values.toList();
@@ -95,13 +92,13 @@ class DashboardRepositoryImpl implements DashboardRepository {
     final allReceivables = allDebts.where((d) => d.type == 'RECEIVABLE').toList();
     final allPaidReceivables = allReceivables.fold<int>(0, (s, d) => s + d.paidAmount);
     final allReceivablesOut = allReceivables.fold<int>(0, (s, d) => s + d.amount);
-    
+
     final balance = (allIncome + allPaidReceivables) - (allExpense + allReceivablesOut);
 
     // Unpaid Debt/Receivable metrics
     final unpaidDebts = debts.where((d) => d.type == 'DEBT' && d.status != 'PAID');
     final totalUnpaidDebt = unpaidDebts.fold(0, (s, d) => s + (d.amount - d.paidAmount));
-    
+
     final unpaidReceivables = receivables.where((d) => d.status != 'PAID');
     final totalUnpaidReceivable = unpaidReceivables.fold(0, (s, d) => s + (d.amount - d.paidAmount));
 
@@ -111,12 +108,12 @@ class DashboardRepositoryImpl implements DashboardRepository {
     for (final t in expenseTxs) {
       categoryMap[t.category] = (categoryMap[t.category] ?? 0) + t.amount;
     }
-    
+
     final paidDebtsAmount = debts.where((d) => d.type == 'DEBT').fold(0, (s, d) => s + d.paidAmount);
     if (paidDebtsAmount > 0) {
       categoryMap['Utang'] = (categoryMap['Utang'] ?? 0) + paidDebtsAmount;
     }
-    
+
     // New receivables for this period (amount)
     final newReceivablesAmount = receivables.fold(0, (s, d) => s + d.amount);
     if (newReceivablesAmount > 0) {
@@ -144,100 +141,27 @@ class DashboardRepositoryImpl implements DashboardRepository {
     );
   }
 
+  /// Gets initial dashboard data synchronously for quick UI display.
+  /// This is used during initial build before the reactive stream settles.
+  @override
+  DashboardData getInitialData({bool currentMonthOnly = false}) {
+    return _computeDashboardData(currentMonthOnly: currentMonthOnly);
+  }
+
   @override
   Stream<DashboardData> watchDashboardData({bool currentMonthOnly = false}) {
     final transactionsBox = Hive.box<TransactionModel>(AppConstants.transactionsBox);
     final debtsBox = Hive.box<DebtReceivableModel>(AppConstants.debtReceivablesBox);
-    
-    // Create a combined stream from both boxes
-    final StreamController<DashboardData> controller = StreamController<DashboardData>.broadcast();
+
+    late final StreamController<DashboardData> controller;
+    StreamSubscription<BoxEvent>? txSub;
+    StreamSubscription<BoxEvent>? debtSub;
 
     void emitLatest() {
       if (controller.isClosed) return;
-      
+
       try {
-        var transactions = transactionsBox.values.toList();
-        var debts = debtsBox.values.toList();
-        
-        final now = DateTime.now();
-
-        if (currentMonthOnly) {
-          transactions = transactions.where((t) {
-            final d = DateTime.fromMillisecondsSinceEpoch(t.date);
-            return d.year == now.year && d.month == now.month;
-          }).toList();
-          
-          debts = debts.where((d) {
-            final dt = DateTime.fromMillisecondsSinceEpoch(d.date);
-            return dt.year == now.year && dt.month == now.month;
-          }).toList();
-        }
-
-        // Calculate base income/expense
-        final incomeTxs = transactions.where((t) => t.type == 'INCOME');
-        final expenseTxs = transactions.where((t) => t.type == 'EXPENSE');
-        
-        final totalIncome = incomeTxs.fold<int>(0, (sum, t) => sum + t.amount);
-        final totalExpense = expenseTxs.fold<int>(0, (sum, t) => sum + t.amount);
-
-        // Receivables
-        final receivables = debts.where((d) => d.type == 'RECEIVABLE');
-        
-        // Balance Formula from PRD
-        final allTransactions = transactionsBox.values.toList();
-        final allDebts = debtsBox.values.toList();
-        final allIncome = allTransactions.where((t) => t.type == 'INCOME').fold<int>(0, (s, t) => s + t.amount);
-        final allExpense = allTransactions.where((t) => t.type == 'EXPENSE').fold<int>(0, (s, t) => s + t.amount);
-        final allReceivables = allDebts.where((d) => d.type == 'RECEIVABLE').toList();
-        final allPaidReceivables = allReceivables.fold<int>(0, (s, d) => s + d.paidAmount);
-        final allReceivablesOut = allReceivables.fold<int>(0, (s, d) => s + d.amount);
-        
-        final balance = (allIncome + allPaidReceivables) - (allExpense + allReceivablesOut);
-
-        // Unpaid Debt/Receivable metrics
-        final unpaidDebts = debts.where((d) => d.type == 'DEBT' && d.status != 'PAID');
-        final totalUnpaidDebt = unpaidDebts.fold(0, (s, d) => s + (d.amount - d.paidAmount));
-        
-        final unpaidReceivables = receivables.where((d) => d.status != 'PAID');
-        final totalUnpaidReceivable = unpaidReceivables.fold(0, (s, d) => s + (d.amount - d.paidAmount));
-
-        // Top 3 Expense Categories
-        // Combines filtered EXPENSE transactions with filtered paid debts ("Utang") and new receivables ("Piutang")
-        final categoryMap = <String, int>{};
-        for (final t in expenseTxs) {
-          categoryMap[t.category] = (categoryMap[t.category] ?? 0) + t.amount;
-        }
-        
-        final paidDebtsAmount = debts.where((d) => d.type == 'DEBT').fold(0, (s, d) => s + d.paidAmount);
-        if (paidDebtsAmount > 0) {
-          categoryMap['Utang'] = (categoryMap['Utang'] ?? 0) + paidDebtsAmount;
-        }
-        
-        // New receivables for this period (amount)
-        final newReceivablesAmount = receivables.fold(0, (s, d) => s + d.amount);
-        if (newReceivablesAmount > 0) {
-          categoryMap['Piutang'] = (categoryMap['Piutang'] ?? 0) + newReceivablesAmount;
-        }
-
-        final sortedCategories = categoryMap.entries.toList()
-          ..sort((a, b) => b.value.compareTo(a.value));
-        final top3Categories = sortedCategories.take(3).toList();
-
-        // Recent 4 transactions (from filtered)
-        final recent = transactions.toList()..sort((a, b) => b.date.compareTo(a.date));
-        final top4Recent = recent.take(4).toList();
-
-        controller.add(DashboardData(
-          balance: balance,
-          totalIncome: totalIncome,
-          totalExpense: totalExpense,
-          totalUnpaidDebt: totalUnpaidDebt,
-          totalUnpaidReceivable: totalUnpaidReceivable,
-          unpaidDebtCount: unpaidDebts.length,
-          unpaidReceivableCount: unpaidReceivables.length,
-          topExpenseCategories: top3Categories,
-          recentTransactions: top4Recent,
-        ));
+        controller.add(_computeDashboardData(currentMonthOnly: currentMonthOnly));
       } catch (e) {
         // If computation fails, emit empty data rather than closing the stream
         controller.add(const DashboardData(
@@ -254,16 +178,22 @@ class DashboardRepositoryImpl implements DashboardRepository {
       }
     }
 
-    emitLatest();
-    
-    final txSub = transactionsBox.watch().listen((_) => emitLatest());
-    final debtSub = debtsBox.watch().listen((_) => emitLatest());
-    
-    controller.onCancel = () {
-      txSub.cancel();
-      debtSub.cancel();
-      controller.close();
-    };
+    controller = StreamController<DashboardData>.broadcast(
+      onListen: () {
+        emitLatest();
+        txSub = transactionsBox.watch().listen((_) => emitLatest());
+        debtSub = debtsBox.watch().listen((_) => emitLatest());
+      },
+      onCancel: () {
+        txSub?.cancel();
+        debtSub?.cancel();
+        txSub = null;
+        debtSub = null;
+        if (!controller.isClosed) {
+          controller.close();
+        }
+      },
+    );
 
     return controller.stream;
   }

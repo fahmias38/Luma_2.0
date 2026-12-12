@@ -21,7 +21,7 @@ class TransactionScreen extends ConsumerWidget {
 
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final searchBg = isDark ? AppColors.neutralDark : Colors.white;
+    final searchBg = isDark ? AppColors.surfaceDark : Colors.white;
 
     final transactionState = ref.watch(transactionNotifierProvider);
     final transactions = transactionState.filteredTransactions;
@@ -172,7 +172,7 @@ class TransactionScreen extends ConsumerWidget {
                   Expanded(
                     child: LumaCard(
                       backgroundColor: isDark
-                          ? AppColors.cardBackground
+                          ? AppColors.surfaceDark
                           : AppColors.inputBackground,
                       child: Padding(
                         padding: const EdgeInsets.all(12.0),
@@ -186,7 +186,7 @@ class TransactionScreen extends ConsumerWidget {
                                   'Pengeluaran',
                                   style: TextStyle(
                                     color: isDark
-                                        ? AppColors.textMuted
+                                        ? theme.colorScheme.onSurfaceVariant
                                         : Colors.grey,
                                     fontSize: 12,
                                     fontWeight: FontWeight.w500,
@@ -232,7 +232,7 @@ class TransactionScreen extends ConsumerWidget {
                   Expanded(
                     child: LumaCard(
                       backgroundColor: isDark
-                          ? AppColors.cardBackground
+                          ? AppColors.surfaceDark
                           : AppColors.inputBackground,
                       child: Padding(
                         padding: const EdgeInsets.all(12.0),
@@ -246,7 +246,7 @@ class TransactionScreen extends ConsumerWidget {
                                   'Pemasukan',
                                   style: TextStyle(
                                     color: isDark
-                                        ? AppColors.textMuted
+                                        ? theme.colorScheme.onSurfaceVariant
                                         : Colors.grey,
                                     fontSize: 12,
                                     fontWeight: FontWeight.w500,
@@ -361,7 +361,7 @@ class TransactionScreen extends ConsumerWidget {
                               ),
                               child: LumaCard(
                                 backgroundColor: isDark
-                                    ? AppColors.cardBackground
+                                    ? AppColors.surfaceDark
                                     : Colors.white,
                                 child: TransactionItem(
                                   icon: isIncome
@@ -414,7 +414,17 @@ class TransactionScreen extends ConsumerWidget {
     required TransactionFilter current,
     required Color primaryIndigo,
   }) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     final isSelected = current == filter;
+    final idleBg = isDark ? AppColors.surfaceDark : Colors.white;
+    final idleBorder = isDark
+        ? theme.colorScheme.outline
+        : Colors.grey.shade300;
+    final idleText = isDark
+        ? theme.colorScheme.onSurfaceVariant
+        : const Color(0xFF64748B);
+
     return Expanded(
       child: InkWell(
         onTap: () {
@@ -424,17 +434,17 @@ class TransactionScreen extends ConsumerWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 10),
           decoration: BoxDecoration(
-            color: isSelected ? primaryIndigo : Colors.white,
+            color: isSelected ? primaryIndigo : idleBg,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
-              color: isSelected ? primaryIndigo : Colors.grey.shade300,
+              color: isSelected ? primaryIndigo : idleBorder,
             ),
           ),
           alignment: Alignment.center,
           child: Text(
             label,
             style: TextStyle(
-              color: isSelected ? Colors.white : const Color(0xFF64748B),
+              color: isSelected ? Colors.white : idleText,
               fontWeight: FontWeight.bold,
               fontSize: 13,
             ),

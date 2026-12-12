@@ -25,7 +25,10 @@ class TransactionItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    const primaryIndigo = Color(0xFF4338CA);
+    final isDark = theme.brightness == Brightness.dark;
+    final accentColor = isDark
+        ? const Color(0xFF818CF8)
+        : const Color(0xFF4338CA);
 
     final row = Padding(
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
@@ -35,10 +38,10 @@ class TransactionItem extends StatelessWidget {
             width: 44,
             height: 44,
             decoration: BoxDecoration(
-              color: primaryIndigo.withValues(alpha: 0.1),
+              color: accentColor.withValues(alpha: isDark ? 0.16 : 0.1),
               shape: BoxShape.circle,
             ),
-            child: Icon(icon, color: primaryIndigo, size: 22),
+            child: Icon(icon, color: accentColor, size: 22),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -62,13 +65,13 @@ class TransactionItem extends StatelessWidget {
                     vertical: 2,
                   ),
                   decoration: BoxDecoration(
-                    color: primaryIndigo.withValues(alpha: 0.1),
+                    color: accentColor.withValues(alpha: isDark ? 0.16 : 0.1),
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Text(
                     category,
-                    style: const TextStyle(
-                      color: primaryIndigo,
+                    style: TextStyle(
+                      color: accentColor,
                       fontSize: 11,
                       fontWeight: FontWeight.w500,
                     ),
