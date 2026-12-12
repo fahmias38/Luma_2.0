@@ -80,12 +80,7 @@ class DashboardScreen extends ConsumerWidget {
                     child: _buildHeroBalanceCard(context, data.balance),
                   ),
                 ),
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16.0),
-                    child: _buildQuickActions(context),
-                  ),
-                ),
+                const SliverToBoxAdapter(child: SizedBox(height: 16)),
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16.0),
@@ -220,20 +215,6 @@ class DashboardScreen extends ConsumerWidget {
           ),
         ],
       ),
-    );
-  }
-
-  Widget _buildQuickActions(BuildContext context) {
-    return Wrap(
-      spacing: 12,
-      runSpacing: 12,
-      children: [
-        _ActionColumn(
-          icon: Icons.add_circle_outline,
-          label: 'Catat',
-          onTap: () => context.go('/transactions'),
-        ),
-      ],
     );
   }
 
@@ -515,57 +496,6 @@ class DashboardScreen extends ConsumerWidget {
             );
           }).toList(),
         ],
-      ),
-    );
-  }
-}
-
-class _ActionColumn extends StatelessWidget {
-  const _ActionColumn({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final circleColor = isDark
-        ? AppColors.primary.withValues(alpha: 0.1)
-        : AppColors.primary.withValues(alpha: 0.1);
-    final iconColor = isDark ? Colors.white : AppColors.primary;
-
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: Padding(
-        padding: const EdgeInsets.all(8.0),
-        child: Column(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: circleColor,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(icon, color: iconColor),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w500,
-                color: isDark ? Colors.white : AppColors.textDark,
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

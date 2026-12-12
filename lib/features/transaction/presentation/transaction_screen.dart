@@ -164,127 +164,136 @@ class TransactionScreen extends ConsumerWidget {
           ),
           // Summary Cards with dark theme adaptation
           Padding(
-            padding: const EdgeInsets.all(16.0),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 16.0,
+              vertical: 8.0,
+            ),
             child: LumaCard(
+              padding: const EdgeInsets.all(8),
+              borderRadius: 14,
               backgroundColor: isDark ? AppColors.neutralDark : Colors.white,
               child: Row(
                 children: [
                   Expanded(
                     child: LumaCard(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
+                      ),
+                      borderRadius: 12,
                       backgroundColor: isDark
                           ? AppColors.surfaceDark
                           : AppColors.inputBackground,
-                      child: Padding(
-                        padding: const EdgeInsets.all(12.0),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text(
-                                  'Pengeluaran',
-                                  style: TextStyle(
-                                    color: isDark
-                                        ? theme.colorScheme.onSurfaceVariant
-                                        : Colors.grey,
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                                Container(
-                                  padding: const EdgeInsets.all(5),
-                                  decoration: BoxDecoration(
-                                    color: isDark
-                                        ? roseRed.withValues(alpha: 0.2)
-                                        : roseRed.withValues(alpha: 0.1),
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: Icon(
-                                    Icons.arrow_upward,
-                                    color: isDark ? roseRed : roseRed,
-                                    size: 14,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 10),
-                            FittedBox(
-                              fit: BoxFit.scaleDown,
-                              alignment: Alignment.centerLeft,
-                              child: Text(
-                                LumaFormatters.formatIdr(
-                                  transactionState.totalExpense,
-                                ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                'Pengeluaran',
                                 style: TextStyle(
-                                  color: isDark ? roseRed : roseRed,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 15,
+                                  color: isDark
+                                      ? theme.colorScheme.onSurfaceVariant
+                                      : Colors.grey,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w500,
                                 ),
                               ),
+                              Container(
+                                padding: const EdgeInsets.all(4),
+                                decoration: BoxDecoration(
+                                  color: isDark
+                                      ? roseRed.withValues(alpha: 0.2)
+                                      : roseRed.withValues(alpha: 0.1),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Icon(
+                                  Icons.arrow_upward,
+                                  color: roseRed,
+                                  size: 13,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              LumaFormatters.formatIdr(
+                                transactionState.totalExpense,
+                              ),
+                              style: TextStyle(
+                                color: roseRed,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 14,
+                              ),
                             ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: 8),
                   Expanded(
                     child: LumaCard(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
+                      ),
+                      borderRadius: 12,
                       backgroundColor: isDark
                           ? AppColors.surfaceDark
                           : AppColors.inputBackground,
-                      child: Padding(
-                        padding: const EdgeInsets.all(12.0),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text(
-                                  'Pemasukan',
-                                  style: TextStyle(
-                                    color: isDark
-                                        ? theme.colorScheme.onSurfaceVariant
-                                        : Colors.grey,
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                                Container(
-                                  padding: const EdgeInsets.all(5),
-                                  decoration: BoxDecoration(
-                                    color: isDark
-                                        ? emeraldGreen.withValues(alpha: 0.2)
-                                        : emeraldGreen.withValues(alpha: 0.1),
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: Icon(
-                                    Icons.arrow_downward,
-                                    color: isDark ? emeraldGreen : emeraldGreen,
-                                    size: 14,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 10),
-                            FittedBox(
-                              fit: BoxFit.scaleDown,
-                              alignment: Alignment.centerLeft,
-                              child: Text(
-                                LumaFormatters.formatIdr(
-                                  transactionState.totalIncome,
-                                ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                'Pemasukan',
                                 style: TextStyle(
-                                  color: isDark ? emeraldGreen : emeraldGreen,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 15,
+                                  color: isDark
+                                      ? theme.colorScheme.onSurfaceVariant
+                                      : Colors.grey,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w500,
                                 ),
                               ),
+                              Container(
+                                padding: const EdgeInsets.all(4),
+                                decoration: BoxDecoration(
+                                  color: isDark
+                                      ? emeraldGreen.withValues(alpha: 0.2)
+                                      : emeraldGreen.withValues(alpha: 0.1),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Icon(
+                                  Icons.arrow_downward,
+                                  color: emeraldGreen,
+                                  size: 13,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              LumaFormatters.formatIdr(
+                                transactionState.totalIncome,
+                              ),
+                              style: TextStyle(
+                                color: emeraldGreen,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 14,
+                              ),
                             ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
@@ -304,6 +313,7 @@ class TransactionScreen extends ConsumerWidget {
                         'Tekan tombol + di bawah untuk mencatat transaksi baru.',
                   )
                 : ListView.builder(
+                    padding: const EdgeInsets.only(bottom: 84),
                     itemCount: groupedTransactions.keys.length,
                     itemBuilder: (context, groupIndex) {
                       final dateKey = groupedTransactions.keys.elementAt(
@@ -360,6 +370,8 @@ class TransactionScreen extends ConsumerWidget {
                                 vertical: 4.0,
                               ),
                               child: LumaCard(
+                                padding: EdgeInsets.zero,
+                                borderRadius: 12,
                                 backgroundColor: isDark
                                     ? AppColors.surfaceDark
                                     : Colors.white,
