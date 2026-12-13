@@ -10,18 +10,66 @@ import 'widgets/transaction_detail_sheet.dart';
 import 'widgets/transaction_form_sheet.dart';
 
 /// Main screen displaying the list of transactions, summaries, and filter options.
-class TransactionScreen extends ConsumerWidget {
+class TransactionScreen extends ConsumerStatefulWidget {
   const TransactionScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<TransactionScreen> createState() => _TransactionScreenState();
+}
+
+class _TransactionScreenState extends ConsumerState<TransactionScreen> {
+  late final TextEditingController _searchController;
+
+  @override
+  void initState() {
+    super.initState();
+    _searchController = TextEditingController(
+      text: ref.read(transactionNotifierProvider).searchQuery,
+    );
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickDateFilter(DateTime? currentSelectedDate) async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: currentSelectedDate ?? now,
+      firstDate: DateTime(2020),
+      lastDate: DateTime(2100),
+    );
+    if (picked != null && mounted) {
+      ref.read(transactionNotifierProvider.notifier).setSelectedDate(picked);
+    }
+  }
+
+  Future<void> _openFormDialog({TransactionModel? transactionToEdit}) {
+    return showDialog<void>(
+      context: context,
+      builder: (_) =>
+          TransactionFormSheet(transactionToEdit: transactionToEdit),
+    );
+  }
+
+  Future<void> _openDetailDialog(TransactionModel transaction) async {
+    final shouldEdit = await showDialog<bool>(
+      context: context,
+      builder: (_) => TransactionDetailSheet(transaction: transaction),
+    );
+    if (shouldEdit == true && mounted) {
+      await _openFormDialog(transactionToEdit: transaction);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     const primaryIndigo = Color(0xFF4338CA);
     const emeraldGreen = Color(0xFF10B981);
     const roseRed = Color(0xFFF43F5E);
-
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final searchBg = isDark ? AppColors.surfaceDark : Colors.white;
 
     final transactionState = ref.watch(transactionNotifierProvider);
     final transactions = transactionState.filteredTransactions;
@@ -33,13 +81,19 @@ class TransactionScreen extends ConsumerWidget {
       groupedTransactions.putIfAbsent(dateKey, () => []).add(t);
     }
 
+    final hasActiveFilters =
+        transactionState.searchQuery.trim().isNotEmpty ||
+        transactionState.selectedDate != null ||
+        transactionState.filter != TransactionFilter.all;
+
     return Scaffold(
+      backgroundColor: AppColors.canvasBackground,
       appBar: AppBar(
-        title: Text(
+        title: const Text(
           'Riwayat Transaksi',
-          style: theme.textTheme.titleLarge?.copyWith(
+          style: TextStyle(
             fontWeight: FontWeight.bold,
-            color: isDark ? Colors.white : Color(0xFF1E293B),
+            color: Color(0xFF1E293B),
             fontSize: 22,
           ),
         ),
@@ -49,16 +103,14 @@ class TransactionScreen extends ConsumerWidget {
       ),
       body: Column(
         children: [
-          // Search Bar & Filter Button
+          // Search Bar & Calendar Filter Button
           Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 16.0,
-              vertical: 8.0,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
             child: Row(
               children: [
                 Expanded(
                   child: TextField(
+                    controller: _searchController,
                     onChanged: (val) {
                       ref
                           .read(transactionNotifierProvider.notifier)
@@ -68,7 +120,7 @@ class TransactionScreen extends ConsumerWidget {
                       hintText: 'Cari transaksi...',
                       prefixIcon: const Icon(Icons.search, color: Colors.grey),
                       filled: true,
-                      fillColor: searchBg,
+                      fillColor: Colors.white,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(16),
                         borderSide: BorderSide.none,
@@ -80,7 +132,7 @@ class TransactionScreen extends ConsumerWidget {
                 const SizedBox(width: 12),
                 Container(
                   decoration: BoxDecoration(
-                    color: searchBg,
+                    color: Colors.white,
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: IconButton(
@@ -89,48 +141,48 @@ class TransactionScreen extends ConsumerWidget {
                       color: primaryIndigo,
                     ),
                     tooltip: 'Filter berdasarkan tanggal',
-                    onPressed: () async {
-                      final picked = await showDatePicker(
-                        context: context,
-                        initialDate: DateTime.now(),
-                        firstDate: DateTime(2020),
-                        lastDate: DateTime(2100),
-                      );
-                      if (picked != null && context.mounted) {
-                        final dateStr = LumaFormatters.formatDateFull(
-                          picked.millisecondsSinceEpoch,
-                        );
-                        ref
-                            .read(transactionNotifierProvider.notifier)
-                            .setSearchQuery(dateStr);
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              'Memfilter transaksi tanggal: $dateStr',
-                            ),
-                            action: SnackBarAction(
-                              label: 'Reset',
-                              onPressed: () {
-                                ref
-                                    .read(transactionNotifierProvider.notifier)
-                                    .setSearchQuery('');
-                              },
-                            ),
-                          ),
-                        );
-                      }
-                    },
+                    onPressed: () =>
+                        _pickDateFilter(transactionState.selectedDate),
                   ),
                 ),
               ],
             ),
           ),
+          if (transactionState.selectedDate != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: InputChip(
+                  avatar: const Icon(
+                    Icons.event_rounded,
+                    size: 16,
+                    color: primaryIndigo,
+                  ),
+                  label: Text(
+                    'Tanggal: ${LumaFormatters.formatDateFull(transactionState.selectedDate!.millisecondsSinceEpoch)}',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: primaryIndigo,
+                    ),
+                  ),
+                  backgroundColor: primaryIndigo.withValues(alpha: 0.08),
+                  side: BorderSide(
+                    color: primaryIndigo.withValues(alpha: 0.25),
+                  ),
+                  deleteIconColor: primaryIndigo,
+                  onDeleted: () {
+                    ref
+                        .read(transactionNotifierProvider.notifier)
+                        .setSelectedDate(null);
+                  },
+                ),
+              ),
+            ),
           // Filter Chips (Semua, Pemasukan, Pengeluaran)
           Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 16.0,
-              vertical: 8.0,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
             child: Row(
               children: [
                 _buildFilterChip(
@@ -162,138 +214,116 @@ class TransactionScreen extends ConsumerWidget {
               ],
             ),
           ),
-          // Summary Cards with dark theme adaptation
+          // Summary Cards wrapped in an outer white LumaCard container
           Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 16.0,
-              vertical: 8.0,
-            ),
+            padding: const EdgeInsets.all(16.0),
             child: LumaCard(
-              padding: const EdgeInsets.all(8),
-              borderRadius: 14,
-              backgroundColor: isDark ? AppColors.neutralDark : Colors.white,
               child: Row(
                 children: [
                   Expanded(
                     child: LumaCard(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 10,
-                      ),
-                      borderRadius: 12,
-                      backgroundColor: isDark
-                          ? AppColors.surfaceDark
-                          : AppColors.inputBackground,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                'Pengeluaran',
-                                style: TextStyle(
-                                  color: isDark
-                                      ? theme.colorScheme.onSurfaceVariant
-                                      : Colors.grey,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w500,
+                      backgroundColor: AppColors.inputBackground,
+                      child: Padding(
+                        padding: const EdgeInsets.all(12.0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                const Text(
+                                  'Pengeluaran',
+                                  style: TextStyle(
+                                    color: Colors.grey,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w500,
+                                  ),
                                 ),
-                              ),
-                              Container(
-                                padding: const EdgeInsets.all(4),
-                                decoration: BoxDecoration(
-                                  color: isDark
-                                      ? roseRed.withValues(alpha: 0.2)
-                                      : roseRed.withValues(alpha: 0.1),
-                                  shape: BoxShape.circle,
+                                Container(
+                                  padding: const EdgeInsets.all(5),
+                                  decoration: BoxDecoration(
+                                    color: roseRed.withValues(alpha: 0.1),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: const Icon(
+                                    Icons.arrow_upward,
+                                    color: roseRed,
+                                    size: 14,
+                                  ),
                                 ),
-                                child: Icon(
-                                  Icons.arrow_upward,
+                              ],
+                            ),
+                            const SizedBox(height: 10),
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                LumaFormatters.formatIdr(
+                                  transactionState.summaryExpense,
+                                ),
+                                style: const TextStyle(
                                   color: roseRed,
-                                  size: 13,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 15,
                                 ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 6),
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: Alignment.centerLeft,
-                            child: Text(
-                              LumaFormatters.formatIdr(
-                                transactionState.totalExpense,
-                              ),
-                              style: TextStyle(
-                                color: roseRed,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 14,
                               ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: LumaCard(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 10,
-                      ),
-                      borderRadius: 12,
-                      backgroundColor: isDark
-                          ? AppColors.surfaceDark
-                          : AppColors.inputBackground,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                'Pemasukan',
-                                style: TextStyle(
-                                  color: isDark
-                                      ? theme.colorScheme.onSurfaceVariant
-                                      : Colors.grey,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w500,
+                      backgroundColor: AppColors.inputBackground,
+                      child: Padding(
+                        padding: const EdgeInsets.all(12.0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                const Text(
+                                  'Pemasukan',
+                                  style: TextStyle(
+                                    color: Colors.grey,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w500,
+                                  ),
                                 ),
-                              ),
-                              Container(
-                                padding: const EdgeInsets.all(4),
-                                decoration: BoxDecoration(
-                                  color: isDark
-                                      ? emeraldGreen.withValues(alpha: 0.2)
-                                      : emeraldGreen.withValues(alpha: 0.1),
-                                  shape: BoxShape.circle,
+                                Container(
+                                  padding: const EdgeInsets.all(5),
+                                  decoration: BoxDecoration(
+                                    color: emeraldGreen.withValues(alpha: 0.1),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: const Icon(
+                                    Icons.arrow_downward,
+                                    color: emeraldGreen,
+                                    size: 14,
+                                  ),
                                 ),
-                                child: Icon(
-                                  Icons.arrow_downward,
+                              ],
+                            ),
+                            const SizedBox(height: 10),
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                LumaFormatters.formatIdr(
+                                  transactionState.summaryIncome,
+                                ),
+                                style: const TextStyle(
                                   color: emeraldGreen,
-                                  size: 13,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 15,
                                 ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 6),
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: Alignment.centerLeft,
-                            child: Text(
-                              LumaFormatters.formatIdr(
-                                transactionState.totalIncome,
-                              ),
-                              style: TextStyle(
-                                color: emeraldGreen,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 14,
                               ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -306,114 +336,99 @@ class TransactionScreen extends ConsumerWidget {
             child: transactionState.isLoading && transactions.isEmpty
                 ? const Center(child: CircularProgressIndicator())
                 : transactions.isEmpty
-                ? const EmptyState(
-                    icon: Icons.receipt_long_outlined,
-                    title: 'Belum ada transaksi',
-                    description:
-                        'Tekan tombol + di bawah untuk mencatat transaksi baru.',
-                  )
-                : ListView.builder(
-                    padding: const EdgeInsets.only(bottom: 84),
-                    itemCount: groupedTransactions.keys.length,
-                    itemBuilder: (context, groupIndex) {
-                      final dateKey = groupedTransactions.keys.elementAt(
-                        groupIndex,
-                      );
-                      final groupItems = groupedTransactions[dateKey]!;
+                    ? EmptyState(
+                        icon: Icons.receipt_long_outlined,
+                        title: hasActiveFilters
+                            ? 'Transaksi tidak ditemukan'
+                            : 'Belum ada transaksi',
+                        description: hasActiveFilters
+                            ? 'Coba ubah kata kunci pencarian, filter tipe, atau tanggal.'
+                            : 'Tekan tombol + di bawah untuk mencatat transaksi baru.',
+                      )
+                    : ListView.builder(
+                        itemCount: groupedTransactions.keys.length,
+                        itemBuilder: (context, groupIndex) {
+                          final dateKey =
+                              groupedTransactions.keys.elementAt(groupIndex);
+                          final groupItems = groupedTransactions[dateKey]!;
 
-                      // Calculate daily total for this date group
-                      final dailyTotal = groupItems.fold<num>(
-                        0,
-                        (sum, t) =>
-                            sum + (t.type == 'INCOME' ? t.amount : -t.amount),
-                      );
+                          // Calculate daily total for this date group
+                          final dailyTotal = groupItems.fold<num>(
+                            0,
+                            (sum, t) =>
+                                sum +
+                                (t.type == 'INCOME' ? t.amount : -t.amount),
+                          );
 
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 16.0,
-                              vertical: 8.0,
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text(
-                                  dateKey,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    color: Color(0xFF64748B),
-                                    fontSize: 13,
-                                  ),
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 16.0,
+                                  vertical: 8.0,
                                 ),
-                                Text(
-                                  LumaFormatters.formatIdr(
-                                    dailyTotal,
-                                    isIncome: dailyTotal >= 0,
-                                  ),
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.grey,
-                                    fontSize: 13,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          ...groupItems.map((item) {
-                            final isIncome = item.type == 'INCOME';
-
-                            return Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 16.0,
-                                vertical: 4.0,
-                              ),
-                              child: LumaCard(
-                                padding: EdgeInsets.zero,
-                                borderRadius: 12,
-                                backgroundColor: isDark
-                                    ? AppColors.surfaceDark
-                                    : Colors.white,
-                                child: TransactionItem(
-                                  icon: isIncome
-                                      ? Icons.arrow_downward
-                                      : Icons.arrow_upward,
-                                  title: item.note.isNotEmpty
-                                      ? item.note
-                                      : item.category,
-                                  category: item.category,
-                                  amount: item.amount,
-                                  isIncome: isIncome,
-                                  onTap: () {
-                                    showDialog(
-                                      context: context,
-                                      builder: (_) => TransactionDetailSheet(
-                                        transaction: item,
+                                child: Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text(
+                                      dateKey,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        color: Color(0xFF64748B),
+                                        fontSize: 13,
                                       ),
-                                    );
-                                  },
+                                    ),
+                                    Text(
+                                      LumaFormatters.formatIdr(
+                                        dailyTotal,
+                                        isIncome: dailyTotal >= 0,
+                                      ),
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.grey,
+                                        fontSize: 13,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
-                            );
-                          }),
-                          const SizedBox(height: 12),
-                        ],
-                      );
-                    },
-                  ),
+                              ...groupItems.map((item) {
+                                final isIncome = item.type == 'INCOME';
+                                return Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 16.0,
+                                    vertical: 4.0,
+                                  ),
+                                  child: LumaCard(
+                                    child: TransactionItem(
+                                      icon: isIncome
+                                          ? Icons.arrow_downward
+                                          : Icons.arrow_upward,
+                                      title: item.note.isNotEmpty
+                                          ? item.note
+                                          : item.category,
+                                      category: item.category,
+                                      amount: item.amount,
+                                      isIncome: isIncome,
+                                      onTap: () => _openDetailDialog(item),
+                                    ),
+                                  ),
+                                );
+                              }),
+                              const SizedBox(height: 12),
+                            ],
+                          );
+                        },
+                      ),
           ),
         ],
       ),
       floatingActionButton: FloatingActionButton(
         backgroundColor: primaryIndigo,
         child: const Icon(Icons.add, color: Colors.white),
-        onPressed: () {
-          showDialog(
-            context: context,
-            builder: (_) => const TransactionFormSheet(),
-          );
-        },
+        onPressed: () => _openFormDialog(),
       ),
     );
   }
@@ -426,17 +441,7 @@ class TransactionScreen extends ConsumerWidget {
     required TransactionFilter current,
     required Color primaryIndigo,
   }) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
     final isSelected = current == filter;
-    final idleBg = isDark ? AppColors.surfaceDark : Colors.white;
-    final idleBorder = isDark
-        ? theme.colorScheme.outline
-        : Colors.grey.shade300;
-    final idleText = isDark
-        ? theme.colorScheme.onSurfaceVariant
-        : const Color(0xFF64748B);
-
     return Expanded(
       child: InkWell(
         onTap: () {
@@ -446,17 +451,17 @@ class TransactionScreen extends ConsumerWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 10),
           decoration: BoxDecoration(
-            color: isSelected ? primaryIndigo : idleBg,
+            color: isSelected ? primaryIndigo : Colors.white,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
-              color: isSelected ? primaryIndigo : idleBorder,
+              color: isSelected ? primaryIndigo : Colors.grey.shade300,
             ),
           ),
           alignment: Alignment.center,
           child: Text(
             label,
             style: TextStyle(
-              color: isSelected ? Colors.white : idleText,
+              color: isSelected ? Colors.white : const Color(0xFF64748B),
               fontWeight: FontWeight.bold,
               fontSize: 13,
             ),

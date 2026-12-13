@@ -80,6 +80,29 @@ void main() {
     notifier.setFilter(TransactionFilter.all);
     state = container.read(transactionNotifierProvider);
     expect(state.filteredTransactions.length, 2);
+
+    notifier.setSearchQuery('makan');
+    state = container.read(transactionNotifierProvider);
+    expect(state.filteredTransactions.length, 1);
+    expect(state.filteredTransactions.first.category, 'Makanan');
+
+    notifier.setSearchQuery('');
+    final firstDate = DateTime.fromMillisecondsSinceEpoch(
+      sampleTransactions.first.date,
+    );
+    notifier.setSelectedDate(firstDate);
+    state = container.read(transactionNotifierProvider);
+    expect(state.filteredTransactions.length, 2);
+
+    notifier.setSelectedDate(DateTime(2030, 1, 1));
+    state = container.read(transactionNotifierProvider);
+    expect(state.filteredTransactions, isEmpty);
+    expect(state.summaryIncome, 0);
+    expect(state.summaryExpense, 0);
+
+    notifier.setSelectedDate(null);
+    state = container.read(transactionNotifierProvider);
+    expect(state.filteredTransactions.length, 2);
   });
 
   test('addTransaction calls repository addTransaction', () async {
