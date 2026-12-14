@@ -8,7 +8,6 @@ import '../../data/transaction_model.dart';
 import '../transaction_notifier.dart';
 import '../utils/transaction_formatters.dart';
 
-/// Modal dialog for adding or editing a transaction.
 class TransactionFormSheet extends ConsumerStatefulWidget {
   const TransactionFormSheet({super.key, this.transactionToEdit});
 
@@ -165,7 +164,6 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
                 ),
               ),
               const SizedBox(height: 18),
-              // Type Selector
               Row(
                 children: [
                   Expanded(
@@ -360,7 +358,6 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
                 ),
               ),
               const SizedBox(height: 22),
-              // Equal-width Batal and Simpan buttons
               Row(
                 children: [
                   Expanded(

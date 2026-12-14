@@ -8,7 +8,6 @@ import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/widgets.dart';
 import 'debt_notifier.dart';
 
-/// Form screen for manually creating a `DEBT` or `RECEIVABLE` record.
 class AddDebtScreen extends ConsumerStatefulWidget {
   const AddDebtScreen({super.key});
 

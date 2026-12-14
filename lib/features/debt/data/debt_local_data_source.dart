@@ -5,7 +5,6 @@ import '../../../core/storage/sync_status.dart';
 import 'debt_receivable_model.dart';
 import 'payment_model.dart';
 
-/// Local Hive data source for debt/receivable records and installment payments.
 class DebtLocalDataSource {
   DebtLocalDataSource({
     Box<DebtReceivableModel>? debtBox,
@@ -22,7 +21,6 @@ class DebtLocalDataSource {
   Box<PaymentModel> get _payments =>
       _paymentBox ?? Hive.box<PaymentModel>(AppConstants.paymentsBox);
 
-  /// Returns debt/receivable records sorted descending by [date] and [createdAt].
   List<DebtReceivableModel> getAllDebts({
     String? userId,
     bool includePendingDelete = false,
@@ -46,7 +44,6 @@ class DebtLocalDataSource {
     return items;
   }
 
-  /// Returns a single active debt/receivable by [id], or `null` if missing/deleted.
   DebtReceivableModel? getDebtById(String id) {
     final item = _debts.get(id);
     if (item == null || item.syncStatus == SyncStatus.pendingDelete) {
@@ -55,23 +52,19 @@ class DebtLocalDataSource {
     return item;
   }
 
-  /// Saves or overwrites a single debt/receivable record.
   Future<void> saveDebt(DebtReceivableModel debt) async {
     await _debts.put(debt.id, debt);
   }
 
-  /// Batch-saves debt/receivable records keyed by [DebtReceivableModel.id].
   Future<void> saveDebts(List<DebtReceivableModel> debts) async {
     if (debts.isEmpty) return;
     await _debts.putAll({for (final d in debts) d.id: d});
   }
 
-  /// Permanently removes a debt/receivable record from Hive.
   Future<void> deleteDebtPermanently(String id) async {
     await _debts.delete(id);
   }
 
-  /// Returns payments for [debtId] sorted descending by [paymentDate] and [createdAt].
   List<PaymentModel> getPaymentsForDebt(
     String debtId, {
     bool includePendingDelete = false,
@@ -92,7 +85,6 @@ class DebtLocalDataSource {
     return items;
   }
 
-  /// Returns all stored payments.
   List<PaymentModel> getAllPayments({bool includePendingDelete = false}) {
     return _payments.values.where((p) {
       if (!includePendingDelete && p.syncStatus == SyncStatus.pendingDelete) {
@@ -102,25 +94,21 @@ class DebtLocalDataSource {
     }).toList();
   }
 
-  /// Computes cumulative paid amount for [debtId] from active local payments.
   int getTotalPaidForDebt(String debtId) {
     return getPaymentsForDebt(
       debtId,
     ).fold(0, (sum, payment) => sum + payment.amount);
   }
 
-  /// Saves a single payment record.
   Future<void> savePayment(PaymentModel payment) async {
     await _payments.put(payment.id, payment);
   }
 
-  /// Batch-saves payment records keyed by [PaymentModel.id].
   Future<void> savePayments(List<PaymentModel> payments) async {
     if (payments.isEmpty) return;
     await _payments.putAll({for (final p in payments) p.id: p});
   }
 
-  /// Permanently removes all local payments linked to [debtId].
   Future<void> deletePaymentsForDebtPermanently(String debtId) async {
     final keysToDelete = _payments.values
         .where((p) => p.debtReceivableId == debtId)
@@ -131,9 +119,7 @@ class DebtLocalDataSource {
     }
   }
 
-  /// Watches changes on the `debt_receivables` Hive box.
   Stream<BoxEvent> watchDebts() => _debts.watch();
 
-  /// Watches changes on the `payments` Hive box.
   Stream<BoxEvent> watchPayments() => _payments.watch();
 }

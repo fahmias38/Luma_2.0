@@ -7,7 +7,6 @@ import '../../data/transaction_model.dart';
 import '../transaction_notifier.dart';
 import 'transaction_form_sheet.dart';
 
-/// Centered floating dialog displaying detailed transaction information with Edit & Delete actions.
 class TransactionDetailSheet extends ConsumerWidget {
   const TransactionDetailSheet({super.key, required this.transaction});
 

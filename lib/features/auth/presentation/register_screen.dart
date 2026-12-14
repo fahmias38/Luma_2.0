@@ -6,7 +6,6 @@ import '../../../core/constants/app_constants.dart';
 import '../../../core/widgets/luma_button.dart';
 import 'auth_notifier.dart';
 
-/// Account registration screen requiring explicit login afterward.
 class RegisterScreen extends ConsumerStatefulWidget {
   const RegisterScreen({super.key});
 

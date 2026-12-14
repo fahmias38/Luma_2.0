@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../debt/presentation/debt_notifier.dart';
 import '../data/split_bill_repository.dart';
 
-/// Represents a single "who owes whom" settlement derived from a Split Bill.
 class SettlementItem {
   const SettlementItem({
     required this.from,
@@ -16,7 +15,6 @@ class SettlementItem {
   final int amount;
 }
 
-/// Complete equal-split calculation preview before persisting.
 class SplitBillCalculation {
   const SplitBillCalculation({
     required this.title,
@@ -38,7 +36,6 @@ class SplitBillCalculation {
       settlementItems.fold(0, (sum, item) => sum + item.amount);
 }
 
-/// Immutable state for the 4-step Split Bill wizard.
 class SplitBillState {
   const SplitBillState({
     this.currentStep = 1,
@@ -89,7 +86,6 @@ class SplitBillState {
   }
 }
 
-/// Riverpod [Notifier] managing the 4-step Split Bill wizard state and persistence.
 class SplitBillNotifier extends Notifier<SplitBillState> {
   SplitBillRepository get _repository => ref.read(splitBillRepositoryProvider);
 
@@ -114,7 +110,6 @@ class SplitBillNotifier extends Notifier<SplitBillState> {
     state = state.copyWith(clearError: true);
   }
 
-  /// Adds a participant name if non-empty and not already present (case-insensitive).
   bool addParticipant(String name) {
     final trimmed = name.trim();
     if (trimmed.isEmpty) return false;
@@ -136,7 +131,6 @@ class SplitBillNotifier extends Notifier<SplitBillState> {
     return true;
   }
 
-  /// Removes a participant and clears [payerName] if the payer was removed.
   void removeParticipant(String name) {
     final updated = state.participants.where((p) => p != name).toList();
     final updatedPayer = state.payerName == name ? '' : state.payerName;
@@ -151,7 +145,6 @@ class SplitBillNotifier extends Notifier<SplitBillState> {
     state = state.copyWith(payerName: name, clearError: true);
   }
 
-  /// Validates Step 1 fields and advances to Step 2 (Select Payer).
   bool proceedFromStep1() {
     final trimmedTitle = state.title.trim();
     if (trimmedTitle.isEmpty) {
@@ -173,7 +166,6 @@ class SplitBillNotifier extends Notifier<SplitBillState> {
     return true;
   }
 
-  /// Validates payer selection, computes equal split, and advances to Step 3.
   bool proceedFromStep2() {
     final trimmedPayer = state.payerName.trim();
     if (trimmedPayer.isEmpty || !state.participants.contains(trimmedPayer)) {
@@ -217,13 +209,11 @@ class SplitBillNotifier extends Notifier<SplitBillState> {
     }
   }
 
-  /// Advances from Step 3 (Preview) to Step 4 (Result & Confirmation).
   void proceedFromStep3() {
     if (state.calculation == null) return;
     state = state.copyWith(currentStep: 4, clearError: true);
   }
 
-  /// Steps back inside the wizard when on Steps 2–4.
   void previousStep() {
     if (state.currentStep > 1 && !state.isSaving) {
       state = state.copyWith(
@@ -233,7 +223,6 @@ class SplitBillNotifier extends Notifier<SplitBillState> {
     }
   }
 
-  /// Persists the Split Bill, generates RECEIVABLE records, and refreshes Debt state.
   Future<String?> saveSplitBill() async {
     final calc = state.calculation;
     if (calc == null || state.isSaving) return null;
@@ -260,7 +249,6 @@ class SplitBillNotifier extends Notifier<SplitBillState> {
     }
   }
 
-  /// Resets the wizard back to Step 1 with clean defaults.
   void reset() {
     state = SplitBillState(selectedDate: DateTime.now().millisecondsSinceEpoch);
   }
@@ -278,6 +266,5 @@ class SplitBillNotifier extends Notifier<SplitBillState> {
   }
 }
 
-/// Global Riverpod provider for [SplitBillNotifier].
 final splitBillNotifierProvider =
     NotifierProvider<SplitBillNotifier, SplitBillState>(SplitBillNotifier.new);

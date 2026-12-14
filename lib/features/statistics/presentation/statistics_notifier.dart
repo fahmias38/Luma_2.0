@@ -28,7 +28,6 @@ class StatisticsNotifier extends Notifier<StatisticsState> {
   @override
   StatisticsState build() {
     final now = DateTime.now();
-    // Default to current month
     Future.microtask(() => _loadData(now.year, now.month));
     return StatisticsState(currentDate: now);
   }

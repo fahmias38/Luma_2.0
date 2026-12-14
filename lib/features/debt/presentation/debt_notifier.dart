@@ -4,13 +4,10 @@ import '../data/debt_receivable_model.dart';
 import '../data/debt_receivable_repository.dart';
 import '../data/payment_model.dart';
 
-/// Type filter options for the debt/receivable list.
 enum DebtFilter { all, debt, receivable }
 
-/// Settlement status filter options for the debt/receivable list.
 enum DebtStatusFilter { all, unpaid, paid }
 
-/// Immutable state for the Debt & Receivable list and active mutations.
 class DebtState {
   const DebtState({
     this.allItems = const [],
@@ -34,15 +31,12 @@ class DebtState {
   List<DebtReceivableModel> get receivableItems =>
       allItems.where((d) => d.type == 'RECEIVABLE').toList();
 
-  /// Total remaining unpaid balance across all `DEBT` items.
   int get totalUnpaidDebt =>
       debtItems.fold(0, (sum, d) => sum + d.remainingAmount);
 
-  /// Total remaining unpaid balance across all `RECEIVABLE` items.
   int get totalUnpaidReceivable =>
       receivableItems.fold(0, (sum, d) => sum + d.remainingAmount);
 
-  /// Returns items filtered by both [typeFilter] and [statusFilter].
   List<DebtReceivableModel> get filteredItems {
     final byType = switch (typeFilter) {
       DebtFilter.all => allItems,
@@ -77,7 +71,6 @@ class DebtState {
   }
 }
 
-/// View data for a single debt/receivable detail screen.
 class DebtDetailData {
   const DebtDetailData({
     required this.debt,
@@ -90,7 +83,6 @@ class DebtDetailData {
   final int remainingAmount;
 }
 
-/// Riverpod [Notifier] managing debts, receivables, and installment payments.
 class DebtNotifier extends Notifier<DebtState> {
   DebtReceivableRepository get _repository =>
       ref.read(debtReceivableRepositoryProvider);
@@ -102,7 +94,6 @@ class DebtNotifier extends Notifier<DebtState> {
     return DebtState(allItems: localItems);
   }
 
-  /// Syncs with Supabase and reloads local debts/receivables from Hive.
   Future<void> loadDebts({bool clearError = true}) async {
     if (state.isSubmitting) return;
     state = state.copyWith(isLoading: true, clearError: clearError);
@@ -120,27 +111,22 @@ class DebtNotifier extends Notifier<DebtState> {
     }
   }
 
-  /// Sets the active type filter (`ALL`, `DEBT`, `RECEIVABLE`).
   void setTypeFilter(DebtFilter filter) {
     state = state.copyWith(typeFilter: filter);
   }
 
-  /// Sets the active status filter (`ALL`, `UNPAID`, `PAID`).
   void setStatusFilter(DebtStatusFilter filter) {
     state = state.copyWith(statusFilter: filter);
   }
 
-  /// Clears any active error message.
   void clearError() {
     state = state.copyWith(clearError: true);
   }
 
-  /// Reloads debt/receivable records directly from local Hive storage.
   void refreshLocal() {
     state = state.copyWith(allItems: _repository.getDebts(), clearError: true);
   }
 
-  /// Creates a manual `DEBT` or `RECEIVABLE` record.
   Future<bool> addDebt({
     required String personName,
     required String type,
@@ -180,7 +166,6 @@ class DebtNotifier extends Notifier<DebtState> {
     }
   }
 
-  /// Records an installment payment and updates derived `paidAmount` and `status`.
   Future<bool> addPayment({
     required String debtId,
     required int amount,
@@ -209,7 +194,6 @@ class DebtNotifier extends Notifier<DebtState> {
     }
   }
 
-  /// Deletes a debt/receivable and its linked payment history.
   Future<bool> deleteDebt(String debtId) async {
     state = state.copyWith(isSubmitting: true, clearError: true);
     try {
@@ -241,12 +225,10 @@ class DebtNotifier extends Notifier<DebtState> {
   }
 }
 
-/// Global Riverpod provider for [DebtNotifier].
 final debtNotifierProvider = NotifierProvider<DebtNotifier, DebtState>(
   DebtNotifier.new,
 );
 
-/// Reactive detail provider combining a debt/receivable record with its payments.
 final debtDetailProvider = Provider.family<DebtDetailData?, String>((
   ref,
   debtId,

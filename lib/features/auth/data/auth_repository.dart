@@ -6,7 +6,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/config/supabase_config.dart';
 import '../domain/user_model.dart';
 
-/// Contract for authentication and user profile operations.
 abstract class AuthRepository {
   Future<UserModel> login({required String email, required String password});
 
@@ -29,7 +28,6 @@ abstract class AuthRepository {
   Future<void> updatePassword(String newPassword);
 }
 
-/// Supabase-backed implementation of [AuthRepository] with localized error mapping.
 class SupabaseAuthRepository implements AuthRepository {
   SupabaseAuthRepository(this._client);
 
@@ -71,7 +69,6 @@ class SupabaseAuthRepository implements AuthRepository {
       );
 
       final user = response.user;
-      // Match Luma v1 flow: sign out immediately so user signs in explicitly.
       try {
         await _client.auth.signOut();
       } catch (_) {}
@@ -179,7 +176,6 @@ class SupabaseAuthRepository implements AuthRepository {
     );
   }
 
-  /// Maps raw Supabase/network exceptions to user-friendly Indonesian messages.
   static Exception mapAuthException(Object error) {
     if (error is SocketException) {
       return Exception(
@@ -238,7 +234,6 @@ class SupabaseAuthRepository implements AuthRepository {
   }
 }
 
-/// Provides [AuthRepository] backed by Supabase.
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
   return SupabaseAuthRepository(ref.watch(supabaseClientProvider));
 });

@@ -9,7 +9,6 @@ import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/widgets.dart';
 import 'split_bill_notifier.dart';
 
-/// 4-step Split Bill wizard: Setup -> Select Payer -> Equal Split Preview -> Result.
 class SplitBillScreen extends ConsumerStatefulWidget {
   const SplitBillScreen({super.key});
 

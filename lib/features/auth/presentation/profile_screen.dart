@@ -9,7 +9,6 @@ import '../../../core/widgets/section_header.dart';
 import '../domain/user_model.dart';
 import 'auth_notifier.dart';
 
-/// User profile, account editing, live REST currency rates, and logout screen.
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 

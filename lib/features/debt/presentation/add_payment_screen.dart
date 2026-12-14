@@ -8,7 +8,6 @@ import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/widgets.dart';
 import 'debt_notifier.dart';
 
-/// Form screen for recording an installment payment against a debt or receivable.
 class AddPaymentScreen extends ConsumerStatefulWidget {
   const AddPaymentScreen({super.key, required this.debtId});
 
@@ -99,7 +98,6 @@ class _AddPaymentScreenState extends ConsumerState<AddPaymentScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // Remaining Obligation Card
                     Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(

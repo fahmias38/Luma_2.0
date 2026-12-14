@@ -9,7 +9,6 @@ import 'debt_receivable_model.dart';
 import 'debt_remote_data_source.dart';
 import 'payment_model.dart';
 
-/// Repository contract for managing debts, receivables, and installment payments.
 abstract class DebtReceivableRepository {
   List<DebtReceivableModel> getDebts();
 
@@ -33,7 +32,6 @@ abstract class DebtReceivableRepository {
   Future<void> syncRemoteDebts();
 }
 
-/// Offline-first Hive + Supabase implementation of [DebtReceivableRepository].
 class DebtReceivableRepositoryImpl implements DebtReceivableRepository {
   DebtReceivableRepositoryImpl(
     this._localDataSource,
@@ -81,7 +79,6 @@ class DebtReceivableRepositoryImpl implements DebtReceivableRepository {
     final resolvedUserId = _currentUserId ?? debt.userId;
     final id = debt.id.isEmpty ? _uuid.v4() : debt.id;
 
-    // Status is always derived from paidAmount (initially 0 -> UNPAID).
     final toSave = debt.copyWith(
       id: id,
       userId: resolvedUserId,
@@ -101,9 +98,7 @@ class DebtReceivableRepositoryImpl implements DebtReceivableRepository {
       await _localDataSource.saveDebt(
         toSave.copyWith(syncStatus: SyncStatus.synced),
       );
-    } catch (_) {
-      // Keep pendingUpsert when offline; replayed on next sync.
-    }
+    } catch (_) {}
 
     return id;
   }
@@ -128,9 +123,7 @@ class DebtReceivableRepositoryImpl implements DebtReceivableRepository {
       await _localDataSource.saveDebt(
         toSave.copyWith(syncStatus: SyncStatus.synced),
       );
-    } catch (_) {
-      // Keep pendingUpsert when offline.
-    }
+    } catch (_) {}
   }
 
   @override
@@ -151,9 +144,7 @@ class DebtReceivableRepositoryImpl implements DebtReceivableRepository {
       await _remoteDataSource.deletePaymentsForDebt(id);
       await _remoteDataSource.deleteDebt(id);
       await _localDataSource.deleteDebtPermanently(id);
-    } catch (_) {
-      // Keep pendingDelete in Hive so remote delete replays when back online.
-    }
+    } catch (_) {}
   }
 
   @override
@@ -213,9 +204,7 @@ class DebtReceivableRepositoryImpl implements DebtReceivableRepository {
       await _localDataSource.saveDebt(
         updatedDebt.copyWith(syncStatus: SyncStatus.synced),
       );
-    } catch (_) {
-      // Keep pendingUpsert on payment/debt if offline.
-    }
+    } catch (_) {}
   }
 
   @override
@@ -229,7 +218,6 @@ class DebtReceivableRepositoryImpl implements DebtReceivableRepository {
         includePendingDelete: true,
       );
 
-      // 1. Replay pending deletes first so deleted records are not resurrected.
       final pendingDeletes = allLocalDebts
           .where((d) => d.syncStatus == SyncStatus.pendingDelete)
           .toList();
@@ -239,7 +227,6 @@ class DebtReceivableRepositoryImpl implements DebtReceivableRepository {
         await _localDataSource.deleteDebtPermanently(item.id);
       }
 
-      // 2. Push pending debt upserts.
       final pendingUpserts = allLocalDebts
           .where((d) => d.syncStatus == SyncStatus.pendingUpsert)
           .toList();
@@ -252,7 +239,6 @@ class DebtReceivableRepositoryImpl implements DebtReceivableRepository {
         );
       }
 
-      // 3. Push pending payment upserts.
       final pendingPayments = _localDataSource
           .getAllPayments()
           .where((p) => p.syncStatus == SyncStatus.pendingUpsert)
@@ -266,7 +252,6 @@ class DebtReceivableRepositoryImpl implements DebtReceivableRepository {
         );
       }
 
-      // 4. Fetch remote debts and merge into Hive without overwriting local pending changes.
       final localById = {
         for (final d in _localDataSource.getAllDebts(
           userId: userId,
@@ -285,7 +270,6 @@ class DebtReceivableRepositoryImpl implements DebtReceivableRepository {
       }
       await _localDataSource.saveDebts(mergedDebts);
 
-      // 5. Fetch remote payments for this user's debts and merge cleanly.
       final debtIds = _localDataSource
           .getAllDebts(userId: userId)
           .map((d) => d.id)
@@ -305,23 +289,18 @@ class DebtReceivableRepositoryImpl implements DebtReceivableRepository {
         mergedPayments.add(remote.copyWith(syncStatus: SyncStatus.synced));
       }
       await _localDataSource.savePayments(mergedPayments);
-    } catch (_) {
-      // Ignore background sync failures while keeping local offline state intact.
-    }
+    } catch (_) {}
   }
 }
 
-/// Provides [DebtLocalDataSource].
 final debtLocalDataSourceProvider = Provider<DebtLocalDataSource>((ref) {
   return DebtLocalDataSource();
 });
 
-/// Provides [DebtRemoteDataSource].
 final debtRemoteDataSourceProvider = Provider<DebtRemoteDataSource>((ref) {
   return DebtRemoteDataSource(ref.watch(supabaseClientProvider));
 });
 
-/// Provides [DebtReceivableRepository].
 final debtReceivableRepositoryProvider = Provider<DebtReceivableRepository>((
   ref,
 ) {

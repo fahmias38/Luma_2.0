@@ -232,7 +232,7 @@ class StatisticsScreen extends ConsumerWidget {
                       ),
                       const SizedBox(width: 12),
                       SizedBox(
-                        width: 100, // Fixed width for alignment
+                        width: 100,
                         child: AmountText(
                           amount: entry.value,
                           isIncome: false,

@@ -5,13 +5,12 @@ import 'package:intl/intl.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../debt/data/debt_receivable_model.dart';
 
-/// Data class for derived notifications.
 class NotificationItem {
   const NotificationItem({
     required this.id,
     required this.title,
     required this.message,
-    required this.type, // 'warning' (DEBT), 'info' (RECEIVABLE), 'success' (PAID)
+    required this.type,
     required this.date,
     required this.timestampLabel,
     required this.isUnread,
@@ -26,15 +25,11 @@ class NotificationItem {
   final bool isUnread;
 }
 
-/// Repository contract for Notification stream and read-state management.
 abstract class NotificationRepository {
-  /// Stream of derived notifications based on Debt & Receivable states.
   Stream<List<NotificationItem>> watchNotifications();
   
-  /// Get current unread notification count.
   int getUnreadCount();
 
-  /// Mark all current notifications as read.
   Future<void> markAllAsRead();
 
   List<NotificationItem> generateNotifications();
@@ -77,7 +72,6 @@ class NotificationRepositoryImpl implements NotificationRepository {
       
       String type;
       String message;
-      // Date used for ordering: use updatedAt if available, else date
       final sortDate = debt.updatedAt > 0 ? debt.updatedAt : debt.date;
       final isUnread = sortDate > lastViewed;
 
@@ -107,7 +101,6 @@ class NotificationRepositoryImpl implements NotificationRepository {
       );
     }
 
-    // Sort descending by date
     notifications.sort((a, b) => b.date.compareTo(a.date));
     return notifications;
   }

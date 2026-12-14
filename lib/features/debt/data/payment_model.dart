@@ -2,7 +2,6 @@ import 'package:hive_flutter/hive_flutter.dart';
 
 import '../../../core/storage/sync_status.dart';
 
-/// Data model for installment payments linked to a [DebtReceivableModel].
 class PaymentModel {
   const PaymentModel({
     required this.id,
@@ -17,7 +16,7 @@ class PaymentModel {
   final String id;
   final String debtReceivableId;
   final int amount;
-  final int paymentDate; // Epoch milliseconds
+  final int paymentDate;
   final String note;
   final int createdAt;
   final SyncStatus syncStatus;
@@ -69,7 +68,6 @@ class PaymentModel {
   }
 }
 
-/// Hive [TypeAdapter] for [PaymentModel] (`typeId = 3`).
 class PaymentModelAdapter extends TypeAdapter<PaymentModel> {
   @override
   final int typeId = 3;

@@ -5,7 +5,6 @@ import '../../../core/storage/sync_status.dart';
 import 'split_bill_model.dart';
 import 'split_bill_participant_model.dart';
 
-/// Local Hive data source for split bills and their participants.
 class SplitBillLocalDataSource {
   SplitBillLocalDataSource({
     Box<SplitBillModel>? splitBillBox,
@@ -25,7 +24,6 @@ class SplitBillLocalDataSource {
         AppConstants.splitBillParticipantsBox,
       );
 
-  /// Returns active split bills sorted descending by [date] and [createdAt].
   List<SplitBillModel> getAllSplitBills({
     String? userId,
     bool includePendingDelete = false,
@@ -49,7 +47,6 @@ class SplitBillLocalDataSource {
     return items;
   }
 
-  /// Returns a single active split bill by [id], or `null` if missing/deleted.
   SplitBillModel? getSplitBillById(String id) {
     final item = _splitBills.get(id);
     if (item == null || item.syncStatus == SyncStatus.pendingDelete) {
@@ -58,23 +55,19 @@ class SplitBillLocalDataSource {
     return item;
   }
 
-  /// Saves or overwrites a single split bill record.
   Future<void> saveSplitBill(SplitBillModel bill) async {
     await _splitBills.put(bill.id, bill);
   }
 
-  /// Batch-saves split bill records keyed by [SplitBillModel.id].
   Future<void> saveSplitBills(List<SplitBillModel> bills) async {
     if (bills.isEmpty) return;
     await _splitBills.putAll({for (final b in bills) b.id: b});
   }
 
-  /// Permanently removes a split bill record from Hive.
   Future<void> deleteSplitBillPermanently(String id) async {
     await _splitBills.delete(id);
   }
 
-  /// Returns participants belonging to [splitBillId].
   List<SplitBillParticipantModel> getParticipantsForBill(
     String splitBillId, {
     bool includePendingDelete = false,
@@ -88,7 +81,6 @@ class SplitBillLocalDataSource {
     }).toList();
   }
 
-  /// Returns all stored split bill participants.
   List<SplitBillParticipantModel> getAllParticipants({
     bool includePendingDelete = false,
   }) {
@@ -100,7 +92,6 @@ class SplitBillLocalDataSource {
     }).toList();
   }
 
-  /// Batch-saves split bill participants keyed by [SplitBillParticipantModel.id].
   Future<void> saveParticipants(
     List<SplitBillParticipantModel> participants,
   ) async {
@@ -108,7 +99,6 @@ class SplitBillLocalDataSource {
     await _participants.putAll({for (final p in participants) p.id: p});
   }
 
-  /// Permanently removes all local participants linked to [splitBillId].
   Future<void> deleteParticipantsForBillPermanently(String splitBillId) async {
     final keysToDelete = _participants.values
         .where((p) => p.splitBillId == splitBillId)
@@ -119,6 +109,5 @@ class SplitBillLocalDataSource {
     }
   }
 
-  /// Watches changes on the `split_bills` Hive box.
   Stream<BoxEvent> watchSplitBills() => _splitBills.watch();
 }

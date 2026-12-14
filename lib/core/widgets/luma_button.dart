@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Full-width pill-shaped primary button matching Luma v1 (`minHeight: 48`).
 class LumaButton extends StatelessWidget {
   const LumaButton({
     super.key,

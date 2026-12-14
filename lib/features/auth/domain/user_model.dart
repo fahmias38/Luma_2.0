@@ -1,4 +1,3 @@
-/// Authenticated user domain model shared across auth, profile, and dashboard.
 class UserModel {
   const UserModel({
     required this.id,
@@ -10,7 +9,6 @@ class UserModel {
   final String email;
   final String? fullName;
 
-  /// Returns the user's full name, or the email local-part if fullName is blank.
   String get displayName {
     final trimmed = fullName?.trim() ?? '';
     if (trimmed.isNotEmpty) return trimmed;
@@ -18,7 +16,6 @@ class UserModel {
     return 'Pengguna';
   }
 
-  /// Single uppercase initial character for avatar display.
   String get initial {
     final name = displayName.trim();
     if (name.isEmpty) return 'L';

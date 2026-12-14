@@ -2,7 +2,6 @@ import 'package:hive_flutter/hive_flutter.dart';
 
 import '../../../core/storage/sync_status.dart';
 
-/// Data model for Debt (`DEBT`) and Receivable (`RECEIVABLE`) records.
 class DebtReceivableModel {
   const DebtReceivableModel({
     required this.id,
@@ -24,14 +23,14 @@ class DebtReceivableModel {
   final String id;
   final String userId;
   final String personName;
-  final String type; // 'DEBT' or 'RECEIVABLE'
+  final String type;
   final int amount;
   final int paidAmount;
   final String description;
-  final int date; // Epoch milliseconds
-  final String source; // 'MANUAL' or 'SPLIT_BILL'
+  final int date;
+  final String source;
   final String? splitBillId;
-  final String status; // 'UNPAID' or 'PAID'
+  final String status;
   final int createdAt;
   final int updatedAt;
   final SyncStatus syncStatus;
@@ -122,7 +121,6 @@ class DebtReceivableModel {
   }
 }
 
-/// Hive [TypeAdapter] for [DebtReceivableModel] (`typeId = 2`).
 class DebtReceivableModelAdapter extends TypeAdapter<DebtReceivableModel> {
   @override
   final int typeId = 2;

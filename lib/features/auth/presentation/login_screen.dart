@@ -6,7 +6,6 @@ import '../../../core/constants/app_constants.dart';
 import '../../../core/widgets/luma_button.dart';
 import 'auth_notifier.dart';
 
-/// Email & password sign-in screen migrated from Luma v1.
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
 

@@ -6,7 +6,6 @@ import '../constants/app_constants.dart';
 import '../storage/hive_initializer.dart';
 import 'dio_client.dart';
 
-/// Live or cached exchange rate snapshot from IDR to target currencies.
 class ExchangeRateResult {
   const ExchangeRateResult({
     required this.baseCurrency,
@@ -22,7 +21,6 @@ class ExchangeRateResult {
   final bool isFromCache;
   final int updatedAtMillis;
 
-  /// Returns how many IDR equal 1 unit of [currencyCode] (e.g. 1 USD -> ~16.000 IDR).
   double? idrPerUnit(String currencyCode) {
     final rate = rates[currencyCode];
     if (rate == null || rate <= 0) return null;
@@ -30,7 +28,6 @@ class ExchangeRateResult {
   }
 }
 
-/// Fetches live IDR -> USD/SGD/EUR exchange rates with Hive cache fallback when offline.
 class CurrencyRestService {
   CurrencyRestService({required Dio dio, required Box<dynamic> settingsBox})
     : _dio = dio,
@@ -41,9 +38,6 @@ class CurrencyRestService {
 
   static const List<String> targetCurrencies = ['USD', 'SGD', 'EUR'];
 
-  /// Fetches live rates from Frankfurter REST API and caches them in Hive.
-  ///
-  /// Falls back to cached Hive values if the network request fails.
   Future<ExchangeRateResult> fetchIdrRates() async {
     try {
       final response = await _dio.get<Map<String, dynamic>>(
@@ -97,7 +91,6 @@ class CurrencyRestService {
     }
   }
 
-  /// Reads the last cached exchange rates from Hive without calling the network.
   ExchangeRateResult? getCachedRates() => _readCachedRates();
 
   ExchangeRateResult? _readCachedRates() {
@@ -131,7 +124,6 @@ class CurrencyRestService {
   }
 }
 
-/// Provides [CurrencyRestService] wired with Dio and Hive `settings` box.
 final currencyRestServiceProvider = Provider<CurrencyRestService>((ref) {
   return CurrencyRestService(
     dio: ref.watch(dioProvider),
@@ -139,7 +131,6 @@ final currencyRestServiceProvider = Provider<CurrencyRestService>((ref) {
   );
 });
 
-/// AsyncProvider that loads and refreshes the IDR exchange rate card.
 final exchangeRatesProvider = FutureProvider<ExchangeRateResult>((ref) async {
   final service = ref.watch(currencyRestServiceProvider);
   return service.fetchIdrRates();

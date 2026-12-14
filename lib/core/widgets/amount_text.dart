@@ -2,11 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../utils/formatters.dart';
 
-/// Displays an IDR currency value with semantic color and `+/-` sign.
-///
-/// - `isIncome == true`: emerald (`colorScheme.secondary`) with `+` prefix
-/// - `isIncome == false`: rose (`colorScheme.tertiary`) with `-` prefix
-/// - `isIncome == null`: neutral (`colorScheme.onSurface`) with no sign prefix
 class AmountText extends StatelessWidget {
   const AmountText({
     super.key,

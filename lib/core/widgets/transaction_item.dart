@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import 'amount_text.dart';
 
-/// Reusable transaction list row matching Luma v1's `TransactionItem`.
 class TransactionItem extends StatelessWidget {
   const TransactionItem({
     super.key,

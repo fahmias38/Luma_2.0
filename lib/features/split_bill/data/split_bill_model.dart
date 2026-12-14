@@ -2,7 +2,6 @@ import 'package:hive_flutter/hive_flutter.dart';
 
 import '../../../core/storage/sync_status.dart';
 
-/// Data model for a Split Bill header record.
 class SplitBillModel {
   const SplitBillModel({
     required this.id,
@@ -21,7 +20,7 @@ class SplitBillModel {
   final String title;
   final int totalAmount;
   final String payerName;
-  final int date; // Epoch milliseconds
+  final int date;
   final int createdAt;
   final int updatedAt;
   final SyncStatus syncStatus;
@@ -81,7 +80,6 @@ class SplitBillModel {
   }
 }
 
-/// Hive [TypeAdapter] for [SplitBillModel] (`typeId = 4`).
 class SplitBillModelAdapter extends TypeAdapter<SplitBillModel> {
   @override
   final int typeId = 4;

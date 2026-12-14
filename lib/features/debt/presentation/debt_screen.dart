@@ -9,7 +9,6 @@ import '../../../core/widgets/widgets.dart';
 import '../data/debt_receivable_model.dart';
 import 'debt_notifier.dart';
 
-/// Main Debt & Receivable screen displaying summary cards, dual filters, and records.
 class DebtScreen extends ConsumerWidget {
   const DebtScreen({super.key});
 
@@ -58,7 +57,6 @@ class DebtScreen extends ConsumerWidget {
         child: Column(
           children: [
             const SizedBox(height: 8),
-            // Type Filter Chips (Semua / Utang Saya / Piutang)
             Row(
               children: [
                 Expanded(
@@ -87,7 +85,6 @@ class DebtScreen extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: 8),
-            // Status Filter Chips (Semua Status / Belum Lunas / Lunas)
             Row(
               children: [
                 Expanded(
@@ -118,13 +115,11 @@ class DebtScreen extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: 12),
-            // Summary Cards
             _DebtSummaryCards(
               totalDebt: debtState.totalUnpaidDebt,
               totalReceivable: debtState.totalUnpaidReceivable,
             ),
             const SizedBox(height: 16),
-            // Debt/Receivable List
             Expanded(
               child: RefreshIndicator(
                 onRefresh: notifier.loadDebts,

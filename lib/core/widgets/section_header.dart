@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Section heading with an optional trailing action link matching Luma v1.
 class SectionHeader extends StatelessWidget {
   const SectionHeader({
     super.key,

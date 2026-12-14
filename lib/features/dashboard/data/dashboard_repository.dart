@@ -10,7 +10,6 @@ import '../../split_bill/data/split_bill_repository.dart';
 import '../../transaction/data/transaction_model.dart';
 import '../../transaction/data/transaction_repository.dart';
 
-/// Data class holding aggregated dashboard metrics.
 class DashboardData {
   const DashboardData({
     required this.balance,
@@ -35,15 +34,11 @@ class DashboardData {
   final List<TransactionModel> recentTransactions;
 }
 
-/// Repository contract for Dashboard data aggregation.
 abstract class DashboardRepository {
-  /// Stream of aggregated dashboard metrics based on period filter (all/month).
   Stream<DashboardData> watchDashboardData({bool currentMonthOnly = false});
 
-  /// Trigger non-blocking remote sync for all modules.
   void syncAllRemotes();
 
-  /// Get dashboard data synchronously (for initial load or quick preview).
   DashboardData getInitialData({bool currentMonthOnly = false});
 }
 
@@ -73,18 +68,14 @@ class DashboardRepositoryImpl implements DashboardRepository {
       }).toList();
     }
 
-    // Calculate base income/expense
     final incomeTxs = transactions.where((t) => t.type == 'INCOME');
     final expenseTxs = transactions.where((t) => t.type == 'EXPENSE');
 
     final totalIncome = incomeTxs.fold<int>(0, (sum, t) => sum + t.amount);
     final totalExpense = expenseTxs.fold<int>(0, (sum, t) => sum + t.amount);
 
-    // Receivables
     final receivables = debts.where((d) => d.type == 'RECEIVABLE');
 
-    // Balance Formula from PRD:
-    // Balance = (Total Income_all + Paid Receivables_all) - (Total Expense_all + Receivables Out_all)
     final allTransactions = transactionsBox.values.toList();
     final allDebts = debtsBox.values.toList();
     final allIncome = allTransactions.where((t) => t.type == 'INCOME').fold<int>(0, (s, t) => s + t.amount);
@@ -95,15 +86,12 @@ class DashboardRepositoryImpl implements DashboardRepository {
 
     final balance = (allIncome + allPaidReceivables) - (allExpense + allReceivablesOut);
 
-    // Unpaid Debt/Receivable metrics
     final unpaidDebts = debts.where((d) => d.type == 'DEBT' && d.status != 'PAID');
     final totalUnpaidDebt = unpaidDebts.fold(0, (s, d) => s + (d.amount - d.paidAmount));
 
     final unpaidReceivables = receivables.where((d) => d.status != 'PAID');
     final totalUnpaidReceivable = unpaidReceivables.fold(0, (s, d) => s + (d.amount - d.paidAmount));
 
-    // Top 3 Expense Categories
-    // Combines filtered EXPENSE transactions with filtered paid debts ("Utang") and new receivables ("Piutang")
     final categoryMap = <String, int>{};
     for (final t in expenseTxs) {
       categoryMap[t.category] = (categoryMap[t.category] ?? 0) + t.amount;
@@ -114,7 +102,6 @@ class DashboardRepositoryImpl implements DashboardRepository {
       categoryMap['Utang'] = (categoryMap['Utang'] ?? 0) + paidDebtsAmount;
     }
 
-    // New receivables for this period (amount)
     final newReceivablesAmount = receivables.fold(0, (s, d) => s + d.amount);
     if (newReceivablesAmount > 0) {
       categoryMap['Piutang'] = (categoryMap['Piutang'] ?? 0) + newReceivablesAmount;
@@ -124,7 +111,6 @@ class DashboardRepositoryImpl implements DashboardRepository {
       ..sort((a, b) => b.value.compareTo(a.value));
     final top3Categories = sortedCategories.take(3).toList();
 
-    // Recent 4 transactions (from filtered)
     final recent = transactions.toList()..sort((a, b) => b.date.compareTo(a.date));
     final top4Recent = recent.take(4).toList();
 
@@ -141,8 +127,6 @@ class DashboardRepositoryImpl implements DashboardRepository {
     );
   }
 
-  /// Gets initial dashboard data synchronously for quick UI display.
-  /// This is used during initial build before the reactive stream settles.
   @override
   DashboardData getInitialData({bool currentMonthOnly = false}) {
     return _computeDashboardData(currentMonthOnly: currentMonthOnly);
@@ -163,7 +147,6 @@ class DashboardRepositoryImpl implements DashboardRepository {
       try {
         controller.add(_computeDashboardData(currentMonthOnly: currentMonthOnly));
       } catch (e) {
-        // If computation fails, emit empty data rather than closing the stream
         controller.add(const DashboardData(
           balance: 0,
           totalIncome: 0,
@@ -200,7 +183,6 @@ class DashboardRepositoryImpl implements DashboardRepository {
 
   @override
   void syncAllRemotes() {
-    // Non-blocking sync
     Future.microtask(() async {
       try {
         await _ref.read(transactionRepositoryProvider).syncRemoteTransactions();

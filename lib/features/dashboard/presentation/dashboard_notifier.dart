@@ -66,17 +66,12 @@ class DashboardNotifier extends Notifier<DashboardState> {
 
   @override
   DashboardState build() {
-    // Set initial loading state
     state = DashboardState.loading(period: DashboardPeriod.month);
     
-    // Get initial data synchronously for immediate UI display
-    // This prevents the "loading forever" issue by providing data right away
     final initialData = _repository.getInitialData(currentMonthOnly: true);
     
-    // Update state with initial data, transition to success
     state = state.copyWith(data: initialData, isLoading: false, isSuccess: true);
     
-    // Start listening to reactive stream for updates
     _listenToData(DashboardPeriod.month);
     
     ref.onDispose(() {
@@ -113,10 +108,8 @@ class DashboardNotifier extends Notifier<DashboardState> {
     _subscription = _repository
         .watchDashboardData(currentMonthOnly: period == DashboardPeriod.month)
         .listen((data) {
-      // Update state with new data from stream
       state = state.copyWith(data: data, isLoading: false, isSuccess: true);
     }, onError: (error) {
-      // Handle stream errors gracefully - keep current data or show stale data
       state = state.copyWith(isError: true);
     });
   }

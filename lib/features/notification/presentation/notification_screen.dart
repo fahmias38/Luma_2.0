@@ -16,7 +16,6 @@ class NotificationScreen extends ConsumerStatefulWidget {
 class _NotificationScreenState extends ConsumerState<NotificationScreen> {
   @override
   void deactivate() {
-    // Mark as read when leaving the screen
     ref.read(notificationNotifierProvider.notifier).markAllAsRead();
     super.deactivate();
   }
@@ -122,7 +121,6 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
                       ),
                     ),
                     onTap: () {
-                      // Navigate to Debt Detail
                       context.push('/debt/${item.id}');
                     },
                   ),

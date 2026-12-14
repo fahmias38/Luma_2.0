@@ -34,7 +34,6 @@ class NotificationNotifier extends Notifier<NotificationState> {
 
   void _listenToNotifications() {
     _subscription?.cancel();
-    // Initial fetch
     _updateState();
     
     _subscription = _repository.watchNotifications().listen((_) {
@@ -43,7 +42,6 @@ class NotificationNotifier extends Notifier<NotificationState> {
   }
 
   void _updateState() {
-    // Generate fresh notifications and count
     final items = _repository.generateNotifications();
     state = NotificationState(
       notifications: items,
@@ -53,7 +51,7 @@ class NotificationNotifier extends Notifier<NotificationState> {
 
   Future<void> markAllAsRead() async {
     await _repository.markAllAsRead();
-    _updateState(); // Refresh immediately after marking read
+    _updateState();
   }
 }
 

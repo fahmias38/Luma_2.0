@@ -2,7 +2,6 @@ import 'package:hive_flutter/hive_flutter.dart';
 
 import '../../../core/storage/sync_status.dart';
 
-/// Data model for an individual participant in a [SplitBillModel].
 class SplitBillParticipantModel {
   const SplitBillParticipantModel({
     required this.id,
@@ -72,7 +71,6 @@ class SplitBillParticipantModel {
   }
 }
 
-/// Hive [TypeAdapter] for [SplitBillParticipantModel] (`typeId = 5`).
 class SplitBillParticipantModelAdapter
     extends TypeAdapter<SplitBillParticipantModel> {
   @override

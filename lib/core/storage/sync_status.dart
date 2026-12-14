@@ -1,4 +1,3 @@
-/// Sync queue state used by offline-first Hive models (Transactions, Debts, Split Bills).
 enum SyncStatus {
   synced('SYNCED'),
   pendingUpsert('PENDING_UPSERT'),

@@ -3,10 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/auth_repository.dart';
 import '../domain/user_model.dart';
 
-/// Session status for route guards and splash auto-login.
 enum AuthStatus { initial, authenticated, unauthenticated }
 
-/// Immutable authentication and profile state.
 class AuthState {
   const AuthState({
     required this.status,
@@ -53,7 +51,6 @@ class AuthState {
   }
 }
 
-/// Manages session checks, login, registration, profile updates, and logout.
 class AuthNotifier extends Notifier<AuthState> {
   AuthRepository get _repository => ref.read(authRepositoryProvider);
 
@@ -62,7 +59,6 @@ class AuthNotifier extends Notifier<AuthState> {
     return const AuthState.initial();
   }
 
-  /// Checks whether a valid Supabase session exists on startup.
   Future<void> checkSession() async {
     final hasSession = await _repository.checkSession();
     if (hasSession) {
@@ -260,7 +256,6 @@ class AuthNotifier extends Notifier<AuthState> {
   }
 }
 
-/// Global Riverpod provider for authentication and current user state.
 final authStateProvider = NotifierProvider<AuthNotifier, AuthState>(
   AuthNotifier.new,
 );

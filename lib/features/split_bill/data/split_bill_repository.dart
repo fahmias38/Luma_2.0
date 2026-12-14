@@ -11,7 +11,6 @@ import 'split_bill_model.dart';
 import 'split_bill_participant_model.dart';
 import 'split_bill_remote_data_source.dart';
 
-/// Calculated split share for a single participant.
 class SplitShareResult {
   const SplitShareResult({
     required this.name,
@@ -24,7 +23,6 @@ class SplitShareResult {
   final bool isPayer;
 }
 
-/// Repository contract for managing split bills and auto-generated receivables.
 abstract class SplitBillRepository {
   List<SplitBillModel> getSplitBills();
 
@@ -45,7 +43,6 @@ abstract class SplitBillRepository {
   Future<void> syncRemoteSplitBills();
 }
 
-/// Offline-first Hive + Supabase implementation of [SplitBillRepository].
 class SplitBillRepositoryImpl implements SplitBillRepository {
   SplitBillRepositoryImpl(
     this._localDataSource,
@@ -63,7 +60,6 @@ class SplitBillRepositoryImpl implements SplitBillRepository {
 
   String? get _currentUserId => _client.auth.currentUser?.id;
 
-  /// Computes equal shares with integer division and assigns any remainder to the payer.
   static List<SplitShareResult> calculateEqualShares({
     required int totalAmount,
     required String payerName,
@@ -159,7 +155,6 @@ class SplitBillRepositoryImpl implements SplitBillRepository {
 
     await _localDataSource.saveSplitBill(splitBill);
 
-    // Push parent split bill before linked receivables/participants for FK safety.
     var billSynced = false;
     try {
       await _remoteDataSource.upsertSplitBill(splitBill);
@@ -167,9 +162,7 @@ class SplitBillRepositoryImpl implements SplitBillRepository {
         splitBill.copyWith(syncStatus: SyncStatus.synced),
       );
       billSynced = true;
-    } catch (_) {
-      // Keep pendingUpsert when offline; replayed on next sync.
-    }
+    } catch (_) {}
 
     final participants = <SplitBillParticipantModel>[];
     for (final share in shares) {
@@ -216,9 +209,7 @@ class SplitBillRepositoryImpl implements SplitBillRepository {
               .map((p) => p.copyWith(syncStatus: SyncStatus.synced))
               .toList(),
         );
-      } catch (_) {
-        // Keep pendingUpsert when offline; replayed on next sync.
-      }
+      } catch (_) {}
     }
 
     return splitBillId;
@@ -242,9 +233,7 @@ class SplitBillRepositoryImpl implements SplitBillRepository {
       await _remoteDataSource.deleteParticipantsForBill(id);
       await _remoteDataSource.deleteSplitBill(id);
       await _localDataSource.deleteSplitBillPermanently(id);
-    } catch (_) {
-      // Keep pendingDelete in Hive so remote delete replays when back online.
-    }
+    } catch (_) {}
   }
 
   @override
@@ -258,7 +247,6 @@ class SplitBillRepositoryImpl implements SplitBillRepository {
         includePendingDelete: true,
       );
 
-      // 1. Replay pending deletes first so deleted split bills are not resurrected.
       final pendingDeletes = allLocalBills
           .where((b) => b.syncStatus == SyncStatus.pendingDelete)
           .toList();
@@ -268,7 +256,6 @@ class SplitBillRepositoryImpl implements SplitBillRepository {
         await _localDataSource.deleteSplitBillPermanently(bill.id);
       }
 
-      // 2. Push pending split bill upserts.
       final pendingUpserts = allLocalBills
           .where((b) => b.syncStatus == SyncStatus.pendingUpsert)
           .toList();
@@ -281,7 +268,6 @@ class SplitBillRepositoryImpl implements SplitBillRepository {
         );
       }
 
-      // 3. Push pending participant upserts.
       final pendingParticipants = _localDataSource
           .getAllParticipants()
           .where((p) => p.syncStatus == SyncStatus.pendingUpsert)
@@ -295,7 +281,6 @@ class SplitBillRepositoryImpl implements SplitBillRepository {
         );
       }
 
-      // 4. Fetch remote split bills and merge without overwriting local pending changes.
       final localBillsById = {
         for (final b in _localDataSource.getAllSplitBills(
           userId: userId,
@@ -314,7 +299,6 @@ class SplitBillRepositoryImpl implements SplitBillRepository {
       }
       await _localDataSource.saveSplitBills(mergedBills);
 
-      // 5. Fetch remote participants for this user's split bills and merge cleanly.
       final billIds = _localDataSource
           .getAllSplitBills(userId: userId)
           .map((b) => b.id)
@@ -333,27 +317,22 @@ class SplitBillRepositoryImpl implements SplitBillRepository {
         mergedParticipants.add(remote.copyWith(syncStatus: SyncStatus.synced));
       }
       await _localDataSource.saveParticipants(mergedParticipants);
-    } catch (_) {
-      // Ignore background sync failures while keeping local offline state intact.
-    }
+    } catch (_) {}
   }
 }
 
-/// Provides [SplitBillLocalDataSource].
 final splitBillLocalDataSourceProvider = Provider<SplitBillLocalDataSource>((
   ref,
 ) {
   return SplitBillLocalDataSource();
 });
 
-/// Provides [SplitBillRemoteDataSource].
 final splitBillRemoteDataSourceProvider = Provider<SplitBillRemoteDataSource>((
   ref,
 ) {
   return SplitBillRemoteDataSource(ref.watch(supabaseClientProvider));
 });
 
-/// Provides [SplitBillRepository].
 final splitBillRepositoryProvider = Provider<SplitBillRepository>((ref) {
   return SplitBillRepositoryImpl(
     ref.watch(splitBillLocalDataSourceProvider),

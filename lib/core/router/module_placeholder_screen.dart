@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/luma_card.dart';
 
-/// Clean placeholder screen for tabs/routes owned by Members 2–4.
 class ModulePlaceholderScreen extends StatelessWidget {
   const ModulePlaceholderScreen({
     super.key,

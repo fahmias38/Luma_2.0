@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/constants/app_constants.dart';
 import 'auth_notifier.dart';
 
-/// Initial session gate that checks cached Supabase credentials on startup.
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
 

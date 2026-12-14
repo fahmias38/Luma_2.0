@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../constants/app_constants.dart';
 
-/// Factory for pre-configured [Dio] HTTP clients.
 abstract final class DioClient {
   static Dio create({String? baseUrl}) {
     return Dio(
@@ -17,7 +16,6 @@ abstract final class DioClient {
   }
 }
 
-/// Provides the shared [Dio] instance for external REST calls.
 final dioProvider = Provider<Dio>((ref) {
   return DioClient.create();
 });

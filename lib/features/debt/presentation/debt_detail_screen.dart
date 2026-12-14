@@ -10,7 +10,6 @@ import '../data/debt_receivable_model.dart';
 import '../data/payment_model.dart';
 import 'debt_notifier.dart';
 
-/// Detail view for a single debt or receivable showing progress, actions, and payments.
 class DebtDetailScreen extends ConsumerWidget {
   const DebtDetailScreen({super.key, required this.debtId});
 
@@ -90,7 +89,6 @@ class _DebtDetailBody extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
       children: [
-        // Overview Card
         LumaCard(
           borderRadius: 24,
           padding: const EdgeInsets.all(20),
@@ -242,7 +240,6 @@ class _DebtDetailBody extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        // Progress Card
         LumaCard(
           borderRadius: 20,
           padding: const EdgeInsets.all(18),
@@ -285,7 +282,6 @@ class _DebtDetailBody extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        // Add Payment or Settled Banner
         if (!debt.isPaid)
           LumaButton(
             text: 'Catat Pembayaran',
@@ -316,7 +312,6 @@ class _DebtDetailBody extends StatelessWidget {
             ),
           ),
         const SizedBox(height: 12),
-        // Delete Button
         LumaButton(
           text: 'Hapus Utang/Piutang',
           icon: Icons.delete_outline,
