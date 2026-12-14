@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Brand color palette migrated from Luma v1 (`Color.kt` & `LumaColors.kt`).
 abstract final class AppColors {
   static const Color primary = Color(0xFF4338CA);
   static const Color secondary = Color(0xFF10B981);

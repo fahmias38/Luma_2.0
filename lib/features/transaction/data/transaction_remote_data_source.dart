@@ -2,13 +2,11 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../../core/constants/app_constants.dart';
 import 'transaction_model.dart';
 
-/// Remote data source for transactions communicating with Supabase Postgrest.
 class TransactionRemoteDataSource {
   TransactionRemoteDataSource(this._client);
 
   final SupabaseClient _client;
 
-  /// Fetches all transactions for a given user from Supabase.
   Future<List<TransactionModel>> fetchTransactions(String userId) async {
     final response = await _client
         .from(AppConstants.transactionsTable)
@@ -26,14 +24,12 @@ class TransactionRemoteDataSource {
         .toList();
   }
 
-  /// Upserts (inserts or updates) a transaction in Supabase.
   Future<void> upsertTransaction(TransactionModel transaction) async {
     await _client
         .from(AppConstants.transactionsTable)
         .upsert(transaction.toJson());
   }
 
-  /// Deletes a transaction by id from Supabase.
   Future<void> deleteTransaction(String id) async {
     await _client
         .from(AppConstants.transactionsTable)

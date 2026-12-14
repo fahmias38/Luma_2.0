@@ -6,7 +6,6 @@ import 'transaction_local_data_source.dart';
 import 'transaction_model.dart';
 import 'transaction_remote_data_source.dart';
 
-/// Repository contract for transaction management.
 abstract class TransactionRepository {
   List<TransactionModel> getTransactions();
 
@@ -19,7 +18,6 @@ abstract class TransactionRepository {
   Future<void> syncRemoteTransactions();
 }
 
-/// Supabase & Hive backed implementation of [TransactionRepository].
 class TransactionRepositoryImpl implements TransactionRepository {
   TransactionRepositoryImpl(
     this._localDataSource,
@@ -44,16 +42,13 @@ class TransactionRepositoryImpl implements TransactionRepository {
       syncStatus: SyncStatus.pendingUpsert,
     );
 
-    // Offline-first: Save locally first
     await _localDataSource.saveTransaction(toSave);
 
     try {
       await _remoteDataSource.upsertTransaction(toSave);
       final synced = toSave.copyWith(syncStatus: SyncStatus.synced);
       await _localDataSource.saveTransaction(synced);
-    } catch (_) {
-      // Remains pendingUpsert if offline
-    }
+    } catch (_) {}
   }
 
   @override
@@ -70,9 +65,7 @@ class TransactionRepositoryImpl implements TransactionRepository {
       await _remoteDataSource.upsertTransaction(toSave);
       final synced = toSave.copyWith(syncStatus: SyncStatus.synced);
       await _localDataSource.saveTransaction(synced);
-    } catch (_) {
-      // Remains pendingUpsert if offline
-    }
+    } catch (_) {}
   }
 
   @override
@@ -81,9 +74,7 @@ class TransactionRepositoryImpl implements TransactionRepository {
 
     try {
       await _remoteDataSource.deleteTransaction(id);
-    } catch (_) {
-      // Ignore remote delete failure if offline
-    }
+    } catch (_) {}
   }
 
   @override
@@ -92,7 +83,6 @@ class TransactionRepositoryImpl implements TransactionRepository {
     if (user == null) return;
 
     try {
-      // 1. Push pending upserts
       final local = _localDataSource.getAllTransactions();
       for (final item in local) {
         if (item.syncStatus == SyncStatus.pendingUpsert) {
@@ -103,32 +93,26 @@ class TransactionRepositoryImpl implements TransactionRepository {
         }
       }
 
-      // 2. Fetch remote and merge
       final remote = await _remoteDataSource.fetchTransactions(user.id);
       await _localDataSource.saveTransactions(
         remote
             .map((r) => r.copyWith(syncStatus: SyncStatus.synced))
             .toList(),
       );
-    } catch (_) {
-      // Background sync failure ignored
-    }
+    } catch (_) {}
   }
 }
 
-/// Provides [TransactionLocalDataSource].
 final transactionLocalDataSourceProvider =
     Provider<TransactionLocalDataSource>((ref) {
   return TransactionLocalDataSource();
 });
 
-/// Provides [TransactionRemoteDataSource].
 final transactionRemoteDataSourceProvider =
     Provider<TransactionRemoteDataSource>((ref) {
   return TransactionRemoteDataSource(ref.watch(supabaseClientProvider));
 });
 
-/// Provides [TransactionRepository].
 final transactionRepositoryProvider = Provider<TransactionRepository>((ref) {
   return TransactionRepositoryImpl(
     ref.watch(transactionLocalDataSourceProvider),

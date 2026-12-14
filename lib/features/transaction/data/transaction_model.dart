@@ -1,13 +1,11 @@
 import 'package:hive_flutter/hive_flutter.dart';
 
-/// Sync status for offline-first operations.
 enum SyncStatus {
   synced,
   pendingUpsert,
   pendingDelete,
 }
 
-/// Transaction data model representing income or expense records.
 class TransactionModel {
   const TransactionModel({
     required this.id,
@@ -23,12 +21,12 @@ class TransactionModel {
 
   final String id;
   final String userId;
-  final String type; // 'INCOME' or 'EXPENSE'
+  final String type;
   final int amount;
   final String category;
   final String wallet;
   final String note;
-  final int date; // Epoch milliseconds
+  final int date;
   final SyncStatus syncStatus;
 
   TransactionModel copyWith({
@@ -86,7 +84,6 @@ class TransactionModel {
   }
 }
 
-/// Hive TypeAdapter for [TransactionModel].
 class TransactionModelAdapter extends TypeAdapter<TransactionModel> {
   @override
   final int typeId = 1;

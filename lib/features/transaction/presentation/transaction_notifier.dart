@@ -4,10 +4,8 @@ import 'package:uuid/uuid.dart';
 import '../data/transaction_model.dart';
 import '../data/transaction_repository.dart';
 
-/// Transaction filter options for the transaction list.
 enum TransactionFilter { all, income, expense }
 
-/// Immutable state holding transactions, current filter, search query, date filter, and loading status.
 class TransactionState {
   const TransactionState({
     this.transactions = const [],
@@ -25,7 +23,6 @@ class TransactionState {
   final bool isLoading;
   final String? errorMessage;
 
-  /// Returns transactions filtered by optional [selectedDate].
   List<TransactionModel> get dateFilteredTransactions {
     if (selectedDate == null) {
       return transactions;
@@ -38,7 +35,6 @@ class TransactionState {
     }).toList();
   }
 
-  /// Returns transactions filtered by type, date, and search query.
   List<TransactionModel> get filteredTransactions {
     var list = dateFilteredTransactions;
     switch (filter) {
@@ -64,35 +60,30 @@ class TransactionState {
     return list;
   }
 
-  /// Total income across all loaded transactions.
   int get totalIncome {
     return transactions
         .where((t) => t.type == 'INCOME')
         .fold(0, (sum, t) => sum + t.amount);
   }
 
-  /// Total expense across all loaded transactions.
   int get totalExpense {
     return transactions
         .where((t) => t.type == 'EXPENSE')
         .fold(0, (sum, t) => sum + t.amount);
   }
 
-  /// Income total respecting active date filter.
   int get summaryIncome {
     return dateFilteredTransactions
         .where((t) => t.type == 'INCOME')
         .fold(0, (sum, t) => sum + t.amount);
   }
 
-  /// Expense total respecting active date filter.
   int get summaryExpense {
     return dateFilteredTransactions
         .where((t) => t.type == 'EXPENSE')
         .fold(0, (sum, t) => sum + t.amount);
   }
 
-  /// Net balance (income - expense).
   int get netBalance => totalIncome - totalExpense;
 
   TransactionState copyWith({
@@ -117,7 +108,6 @@ class TransactionState {
   }
 }
 
-/// Riverpod Notifier managing transaction state and operations.
 class TransactionNotifier extends Notifier<TransactionState> {
   TransactionRepository get _repository =>
       ref.read(transactionRepositoryProvider);
@@ -129,7 +119,6 @@ class TransactionNotifier extends Notifier<TransactionState> {
     return TransactionState(transactions: localItems);
   }
 
-  /// Syncs with Supabase and reloads local transactions.
   Future<void> loadTransactions() async {
     state = state.copyWith(isLoading: true, clearError: true);
     try {
@@ -146,17 +135,14 @@ class TransactionNotifier extends Notifier<TransactionState> {
     }
   }
 
-  /// Sets the active transaction filter.
   void setFilter(TransactionFilter filter) {
     state = state.copyWith(filter: filter);
   }
 
-  /// Sets the search query for filtering transactions.
   void setSearchQuery(String query) {
     state = state.copyWith(searchQuery: query);
   }
 
-  /// Sets or clears the active calendar date filter.
   void setSelectedDate(DateTime? date) {
     if (date == null) {
       state = state.copyWith(clearSelectedDate: true);
@@ -165,7 +151,6 @@ class TransactionNotifier extends Notifier<TransactionState> {
     }
   }
 
-  /// Adds a new transaction.
   Future<void> addTransaction({
     required String type,
     required int amount,
@@ -189,20 +174,17 @@ class TransactionNotifier extends Notifier<TransactionState> {
     state = state.copyWith(transactions: _repository.getTransactions());
   }
 
-  /// Updates an existing transaction.
   Future<void> updateTransaction(TransactionModel transaction) async {
     await _repository.updateTransaction(transaction);
     state = state.copyWith(transactions: _repository.getTransactions());
   }
 
-  /// Deletes a transaction by id.
   Future<void> deleteTransaction(String id) async {
     await _repository.deleteTransaction(id);
     state = state.copyWith(transactions: _repository.getTransactions());
   }
 }
 
-/// Global Riverpod provider for [TransactionNotifier].
 final transactionNotifierProvider =
     NotifierProvider<TransactionNotifier, TransactionState>(
   TransactionNotifier.new,

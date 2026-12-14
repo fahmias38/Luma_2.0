@@ -8,11 +8,9 @@ import '../../features/split_bill/data/split_bill_participant_model.dart';
 import '../../features/transaction/data/transaction_model.dart';
 import '../constants/app_constants.dart';
 
-/// Initializes Hive local storage and opens core boxes required at startup.
 abstract final class HiveInitializer {
   static bool _initialized = false;
 
-  /// Initializes Hive for Flutter, registers adapters, and ensures core boxes are open.
   static Future<void> init() async {
     if (!_initialized) {
       await Hive.initFlutter();
@@ -56,12 +54,10 @@ abstract final class HiveInitializer {
     }
   }
 
-  /// Returns the opened `settings` box.
   static Box<dynamic> get settingsBox =>
       Hive.box<dynamic>(AppConstants.settingsBox);
 }
 
-/// Provides the Hive `settings` box to Riverpod consumers.
 final settingsBoxProvider = Provider<Box<dynamic>>((ref) {
   return HiveInitializer.settingsBox;
 });

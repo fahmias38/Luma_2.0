@@ -15,7 +15,6 @@ import '../../features/debt/presentation/debt_screen.dart';
 import '../../features/split_bill/presentation/split_bill_screen.dart';
 import '../../features/transaction/presentation/transaction_screen.dart';
 
-/// Named route identifiers for Luma 2.
 abstract final class AppRoutes {
   static const String splash = 'splash';
   static const String login = 'login';
@@ -34,7 +33,6 @@ class _RouterRefreshNotifier extends ChangeNotifier {
   void refresh() => notifyListeners();
 }
 
-/// Global [GoRouter] provider with auth redirect guard and 4-tab shell.
 final appRouterProvider = Provider<GoRouter>((ref) {
   final refreshNotifier = _RouterRefreshNotifier();
   ref.onDispose(refreshNotifier.dispose);
@@ -61,7 +59,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         return isAuthRoute ? null : '/login';
       }
 
-      // AuthStatus.authenticated
       if (isSplash || isAuthRoute) {
         return '/dashboard';
       }
@@ -159,7 +156,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   return router;
 });
 
-/// 4-tab Bottom Navigation shell (`Beranda`, `Transaksi`, `Utang`, `Profil`).
 class MainShell extends StatelessWidget {
   const MainShell({super.key, required this.navigationShell});
 

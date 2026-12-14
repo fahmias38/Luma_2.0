@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app_colors.dart';
 
-/// Material 3 theme definitions for Luma 2.
 abstract final class AppTheme {
   static final ColorScheme _lightColorScheme = const ColorScheme.light(
     primary: AppColors.primary,

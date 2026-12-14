@@ -9,7 +9,6 @@ import 'transaction_notifier.dart';
 import 'widgets/transaction_detail_sheet.dart';
 import 'widgets/transaction_form_sheet.dart';
 
-/// Main screen displaying the list of transactions, summaries, and filter options.
 class TransactionScreen extends ConsumerStatefulWidget {
   const TransactionScreen({super.key});
 
@@ -74,7 +73,6 @@ class _TransactionScreenState extends ConsumerState<TransactionScreen> {
     final transactionState = ref.watch(transactionNotifierProvider);
     final transactions = transactionState.filteredTransactions;
 
-    // Group transactions by formatted group date string
     final Map<String, List<TransactionModel>> groupedTransactions = {};
     for (final t in transactions) {
       final dateKey = LumaFormatters.formatGroupDate(t.date);
@@ -103,7 +101,6 @@ class _TransactionScreenState extends ConsumerState<TransactionScreen> {
       ),
       body: Column(
         children: [
-          // Search Bar & Calendar Filter Button
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
             child: Row(
@@ -180,7 +177,6 @@ class _TransactionScreenState extends ConsumerState<TransactionScreen> {
                 ),
               ),
             ),
-          // Filter Chips (Semua, Pemasukan, Pengeluaran)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
             child: Row(
@@ -214,7 +210,6 @@ class _TransactionScreenState extends ConsumerState<TransactionScreen> {
               ],
             ),
           ),
-          // Summary Cards wrapped in an outer white LumaCard container
           Padding(
             padding: const EdgeInsets.all(16.0),
             child: LumaCard(
@@ -331,7 +326,6 @@ class _TransactionScreenState extends ConsumerState<TransactionScreen> {
               ),
             ),
           ),
-          // Transaction List grouped by date
           Expanded(
             child: transactionState.isLoading && transactions.isEmpty
                 ? const Center(child: CircularProgressIndicator())
@@ -352,7 +346,6 @@ class _TransactionScreenState extends ConsumerState<TransactionScreen> {
                               groupedTransactions.keys.elementAt(groupIndex);
                           final groupItems = groupedTransactions[dateKey]!;
 
-                          // Calculate daily total for this date group
                           final dailyTotal = groupItems.fold<num>(
                             0,
                             (sum, t) =>
